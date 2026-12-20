@@ -1,0 +1,4194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One Page Menu Builder Open Source — Professional Menu Generator</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & SYSTEM VARIABLES (EDITOR UI)
+       ========================================================================== */
+    :root {
+      color-scheme: light;
+      --ui-bg: #f1f5f9;
+      --ui-surface: #ffffff;
+      --ui-surface-alt: #f8fafc;
+      --ui-border: #e2e8f0;
+      --ui-border-strong: #cbd5e1;
+      --ui-text: #0f172a;
+      --ui-text-muted: #475569;
+      --ui-text-subtle: #64748b;
+      --ui-primary: #1e293b;
+      --ui-primary-hover: #0f172a;
+      --ui-primary-fg: #ffffff;
+      --ui-focus-ring: rgba(30, 41, 59, 0.14);
+      --ui-tab-hover: rgba(255, 255, 255, 0.7);
+      --ui-toolbar-bg: #ffffff;
+      --ui-stage-dot: #cbd5e1;
+      --ui-accent: #b45309;
+      --ui-danger: #dc2626;
+      --ui-danger-soft: #fef2f2;
+      --ui-danger-border: #fecaca;
+      --ui-danger-hover: #fee2e2;
+      --ui-danger-text: #991b1b;
+      --ui-success: #15803d;
+      --ui-radius-sm: 6px;
+      --ui-radius-md: 10px;
+      --ui-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --ui-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --ui-shadow-paper: 0 20px 50px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.06);
+      --ui-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+      /* Dynamic menu sheet variables (overridden by the themes) */
+      --menu-bg: #ffffff;
+      --menu-text: #1c1917;
+      --menu-text-muted: #57534e;
+      --menu-accent: #9a7b3e;
+      --menu-border: #d6cbb8;
+      --menu-badge-bg: #f5f2eb;
+      --menu-badge-text: #6b5428;
+      --menu-font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+      --menu-font-body: "Iowan Old Style", Palatino, Georgia, serif;
+      --menu-header-align: center;
+      --menu-cat-align: center;
+    }
+
+    html[data-ui-theme="dark"] {
+      color-scheme: dark;
+      --ui-bg: #0a0a0a;
+      --ui-surface: #141414;
+      --ui-surface-alt: #1f1f1f;
+      --ui-border: #262626;
+      --ui-border-strong: #3d3d3d;
+      --ui-text: #f2f2f2;
+      --ui-text-muted: #a3a3a3;
+      --ui-text-subtle: #737373;
+      --ui-primary: #e5e5e5;
+      --ui-primary-hover: #f5f5f5;
+      --ui-primary-fg: #0a0a0a;
+      --ui-focus-ring: rgba(229, 229, 229, 0.2);
+      --ui-tab-hover: rgba(255, 255, 255, 0.06);
+      --ui-toolbar-bg: #141414;
+      --ui-stage-dot: #262626;
+      --ui-accent: #d4d4d4;
+      --ui-danger: #f87171;
+      --ui-danger-soft: rgba(220, 38, 38, 0.14);
+      --ui-danger-border: rgba(248, 113, 113, 0.35);
+      --ui-danger-hover: rgba(220, 38, 38, 0.24);
+      --ui-danger-text: #fca5a5;
+      --ui-success: #4ade80;
+      --ui-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+      --ui-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.55);
+      --ui-shadow-paper: 0 24px 60px rgba(0, 0, 0, 0.75), 0 4px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    html[data-ui-theme="dark"] .ui-theme-switcher {
+      background: #171717;
+      border-color: #333333;
+    }
+
+    html[data-ui-theme="dark"] .ui-theme-btn:hover {
+      background: #262626;
+    }
+
+    html[data-ui-theme="dark"] .ui-theme-btn[aria-pressed="true"] {
+      background: #2e2e2e;
+      color: #f2f2f2;
+    }
+
+    html[data-ui-theme="dark"] .btn:hover:not(:disabled) {
+      background: #262626;
+      border-color: #4d4d4d;
+    }
+
+    html[data-ui-theme="dark"] .btn-primary:hover:not(:disabled) {
+      background: #f5f5f5;
+      border-color: #f5f5f5;
+    }
+
+    /* ==========================================================================
+       2. MENU VISUAL THEMES (CSS CUSTOM PROPERTIES)
+       ========================================================================== */
+    .menu-sheet[data-theme="fine-dining"] {
+      --menu-bg: #fffefb;
+      --menu-text: #1c1917;
+      --menu-text-muted: #57534e;
+      --menu-accent: #9a7b3e;
+      --menu-border: #dfd3be;
+      --menu-badge-bg: #f6f0e4;
+      --menu-badge-text: #745a28;
+      --menu-font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --menu-font-body: Georgia, "Times New Roman", serif;
+      --menu-header-align: center;
+      --menu-cat-align: center;
+    }
+
+    .menu-sheet[data-theme="modern-bistro"] {
+      --menu-bg: #ffffff;
+      --menu-text: #09090b;
+      --menu-text-muted: #52525b;
+      --menu-accent: #18181b;
+      --menu-border: #e4e4e7;
+      --menu-badge-bg: #f4f4f5;
+      --menu-badge-text: #27272a;
+      --menu-font-heading: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --menu-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --menu-header-align: left;
+      --menu-cat-align: left;
+    }
+
+    .menu-sheet[data-theme="rustic-osteria"] {
+      --menu-bg: #f7f1e5;
+      --menu-text: #2c1e16;
+      --menu-text-muted: #664d3e;
+      --menu-accent: #8f3224;
+      --menu-border: #d8c6ae;
+      --menu-badge-bg: #ebdcca;
+      --menu-badge-text: #78271b;
+      --menu-font-heading: "Iowan Old Style", "Book Antiqua", Palatino, Georgia, serif;
+      --menu-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --menu-header-align: center;
+      --menu-cat-align: left;
+    }
+
+    .menu-sheet[data-theme="evening-lounge"] {
+      --menu-bg: #141518;
+      --menu-text: #f3f1ec;
+      --menu-text-muted: #a6a29a;
+      --menu-accent: #d4af37;
+      --menu-border: #2e3138;
+      --menu-badge-bg: #23262d;
+      --menu-badge-text: #e2c565;
+      --menu-font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --menu-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --menu-header-align: center;
+      --menu-cat-align: center;
+    }
+
+    .menu-sheet[data-theme="mediterranean"] {
+      --menu-bg: #f7fbfc;
+      --menu-text: #10283a;
+      --menu-text-muted: #4a6375;
+      --menu-accent: #146c8f;
+      --menu-border: #c5dde6;
+      --menu-badge-bg: #e2f0f5;
+      --menu-badge-text: #0f5470;
+      --menu-font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --menu-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --menu-header-align: center;
+      --menu-cat-align: center;
+    }
+
+    .menu-sheet[data-theme="botanical-garden"] {
+      --menu-bg: #f5f7f0;
+      --menu-text: #1f2a1d;
+      --menu-text-muted: #54634f;
+      --menu-accent: #47703c;
+      --menu-border: #ced9c2;
+      --menu-badge-bg: #e5ecd9;
+      --menu-badge-text: #355a2c;
+      --menu-font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --menu-font-body: Georgia, "Times New Roman", serif;
+      --menu-header-align: center;
+      --menu-cat-align: left;
+    }
+
+    .menu-sheet[data-theme="pastry-shop"] {
+      --menu-bg: #fff7f6;
+      --menu-text: #3d2224;
+      --menu-text-muted: #7a5a5c;
+      --menu-accent: #a8475f;
+      --menu-border: #ecd0d1;
+      --menu-badge-bg: #fae5e7;
+      --menu-badge-text: #8c344b;
+      --menu-font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --menu-font-body: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --menu-header-align: center;
+      --menu-cat-align: center;
+    }
+
+    .menu-sheet[data-theme="wine-bar"] {
+      --menu-bg: #2a1018;
+      --menu-text: #f6ece6;
+      --menu-text-muted: #c4a9aa;
+      --menu-accent: #e0a98f;
+      --menu-border: #54303b;
+      --menu-badge-bg: #3d1b26;
+      --menu-badge-text: #efc3ad;
+      --menu-font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --menu-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --menu-header-align: center;
+      --menu-cat-align: center;
+    }
+
+    .menu-sheet[data-theme="christmas"] {
+      --menu-bg: #12301f;
+      --menu-text: #f7f1e1;
+      --menu-text-muted: #bccab8;
+      --menu-accent: #e2bc63;
+      --menu-border: #35573f;
+      --menu-badge-bg: #5a1a20;
+      --menu-badge-text: #f8dfae;
+      --menu-font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --menu-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --menu-header-align: center;
+      --menu-cat-align: center;
+    }
+
+    .menu-sheet[data-theme="new-years-eve"] {
+      --menu-bg: #0d1022;
+      --menu-text: #f4f1ea;
+      --menu-text-muted: #adb0c4;
+      --menu-accent: #e6cc8a;
+      --menu-border: #2e3353;
+      --menu-badge-bg: #20254a;
+      --menu-badge-text: #f0dba6;
+      --menu-font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --menu-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --menu-header-align: center;
+      --menu-cat-align: center;
+    }
+
+    .menu-sheet[data-theme="valentines-day"] {
+      --menu-bg: #fff5f5;
+      --menu-text: #3b1219;
+      --menu-text-muted: #80535a;
+      --menu-accent: #b4173a;
+      --menu-border: #efc4ca;
+      --menu-badge-bg: #fbdde2;
+      --menu-badge-text: #8f102c;
+      --menu-font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --menu-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --menu-header-align: center;
+      --menu-cat-align: center;
+    }
+
+    .menu-sheet[data-theme="easter"] {
+      --menu-bg: #fbf9ef;
+      --menu-text: #2f3327;
+      --menu-text-muted: #646a55;
+      --menu-accent: #76579b;
+      --menu-border: #d9dfbd;
+      --menu-badge-bg: #ede5f5;
+      --menu-badge-text: #5b3f80;
+      --menu-font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --menu-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --menu-header-align: center;
+      --menu-cat-align: center;
+    }
+
+    .menu-sheet[data-theme="halloween"] {
+      --menu-bg: #17101f;
+      --menu-text: #f3e9dc;
+      --menu-text-muted: #b9a9c6;
+      --menu-accent: #f28c28;
+      --menu-border: #4a3560;
+      --menu-badge-bg: #3a2412;
+      --menu-badge-text: #ffb560;
+      --menu-font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --menu-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --menu-header-align: center;
+      --menu-cat-align: center;
+    }
+
+    .menu-sheet[data-theme="carnival"] {
+      --menu-bg: #fffaf0;
+      --menu-text: #2a1745;
+      --menu-text-muted: #6b5a85;
+      --menu-accent: #d6246e;
+      --menu-border: #f2c14e;
+      --menu-badge-bg: #e6f2ff;
+      --menu-badge-text: #1d4ed8;
+      --menu-font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --menu-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --menu-header-align: center;
+      --menu-cat-align: center;
+    }
+
+    /* ==========================================================================
+       3. RESET & RESPONSIVE SPLIT-SCREEN LAYOUT
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--ui-font-sans);
+      background-color: var(--ui-bg);
+      color: var(--ui-text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 450px 1fr;
+      min-height: 100vh;
+    }
+
+    /* ==========================================================================
+       4. LEFT PANEL: EDITOR CONTROLS
+       ========================================================================== */
+    .editor-panel {
+      background: var(--ui-surface);
+      border-right: 1px solid var(--ui-border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .editor-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--ui-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--ui-surface);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--ui-primary);
+      color: var(--ui-primary-fg);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--ui-text-subtle);
+      display: block;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .ui-theme-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: var(--ui-surface-alt);
+      border: 1px solid var(--ui-border-strong);
+      border-radius: var(--ui-radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .ui-theme-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ui-text-muted);
+      width: 26px;
+      height: 24px;
+      border-radius: 4px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.15s ease;
+    }
+
+    .ui-theme-btn:hover {
+      color: var(--ui-text);
+      background: var(--ui-tab-hover);
+    }
+
+    .ui-theme-btn[aria-pressed="true"] {
+      background: var(--ui-surface);
+      color: var(--ui-text);
+      box-shadow: var(--ui-shadow-sm);
+    }
+
+    /* Tab navigation */
+    .editor-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--ui-surface-alt);
+      border-bottom: 1px solid var(--ui-border);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 9px 6px;
+      border-radius: var(--ui-radius-sm);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ui-text-muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ui-text);
+      background: var(--ui-tab-hover);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--ui-surface);
+      color: var(--ui-primary);
+      box-shadow: var(--ui-shadow-sm);
+    }
+
+    .tab-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Scrollable tab container */
+    .editor-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Quick actions bar at the bottom of the editor */
+    .editor-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--ui-border);
+      background: var(--ui-surface);
+      display: flex;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       5. FORM CONTROLS, CARDS & UI BUTTONS
+       ========================================================================== */
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ui-text-muted);
+      margin: 0 0 14px 0;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ui-text);
+      margin-bottom: 6px;
+    }
+
+    .hint-text {
+      display: block;
+      font-size: 11.5px;
+      color: var(--ui-text-subtle);
+      margin-top: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--ui-border-strong);
+      border-radius: var(--ui-radius-sm);
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--ui-text);
+      background: var(--ui-surface);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+      line-height: 1.45;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--ui-primary);
+      box-shadow: 0 0 0 3px var(--ui-focus-ring);
+    }
+
+    /* Visual theme selectors */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .theme-card {
+      appearance: none;
+      border: 2px solid var(--ui-border);
+      border-radius: var(--ui-radius-md);
+      padding: 12px;
+      background: var(--ui-surface);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .theme-card:hover {
+      border-color: var(--ui-border-strong);
+    }
+
+    .theme-card[aria-pressed="true"] {
+      border-color: var(--ui-primary);
+      background: var(--ui-surface-alt);
+      box-shadow: var(--ui-shadow-sm);
+    }
+
+    .theme-swatch {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .swatch-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+    }
+
+    .theme-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ui-text);
+    }
+
+    .theme-desc {
+      font-size: 11px;
+      color: var(--ui-text-subtle);
+      line-height: 1.3;
+    }
+
+    /* Segmented control (columns / frame) */
+    .segmented-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--ui-surface-alt);
+      border: 1px solid var(--ui-border-strong);
+      border-radius: var(--ui-radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .segment-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ui-text-muted);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .segment-btn[aria-pressed="true"] {
+      background: var(--ui-surface);
+      color: var(--ui-text);
+      box-shadow: var(--ui-shadow-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--ui-border-strong);
+      background: var(--ui-surface);
+      color: var(--ui-text);
+      padding: 9px 14px;
+      border-radius: var(--ui-radius-sm);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--ui-surface-alt);
+      border-color: var(--ui-text-subtle);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--ui-primary);
+      border-color: var(--ui-primary);
+      color: var(--ui-primary-fg);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--ui-primary-hover);
+      border-color: var(--ui-primary-hover);
+    }
+
+    .btn-danger {
+      color: var(--ui-danger);
+      border-color: var(--ui-danger-border);
+      background: var(--ui-danger-soft);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--ui-danger-hover);
+      border-color: var(--ui-danger);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+
+    .btn-icon {
+      padding: 6px;
+      width: 30px;
+      height: 30px;
+    }
+
+    .category-editor-card .btn-icon {
+      width: 28px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* ==========================================================================
+       6. CATEGORY AND DISH MANAGEMENT IN THE EDITOR
+       ========================================================================== */
+    .category-editor-card {
+      border: 1px solid var(--ui-border-strong);
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-surface);
+      margin-bottom: 16px;
+      overflow: hidden;
+      box-shadow: var(--ui-shadow-sm);
+    }
+
+    .category-editor-header {
+      background: var(--ui-surface-alt);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--ui-border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .category-title-input {
+      font-weight: 700 !important;
+      font-size: 14px !important;
+      padding: 6px 9px !important;
+      background: var(--ui-surface) !important;
+    }
+
+    .item-list-editor {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dish-editor-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--ui-border);
+      border-radius: var(--ui-radius-sm);
+      background: var(--ui-surface);
+      transition: border-color 0.15s ease;
+    }
+
+    .dish-editor-row:hover {
+      border-color: var(--ui-border-strong);
+    }
+
+    .dish-editor-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dish-editor-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .dish-editor-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ui-text);
+      word-break: break-word;
+    }
+
+    .dish-editor-price {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ui-accent);
+      white-space: nowrap;
+    }
+
+    .dish-editor-desc {
+      font-size: 12px;
+      color: var(--ui-text-subtle);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .dish-editor-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .mini-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--ui-surface-alt);
+      border: 1px solid var(--ui-border);
+      color: var(--ui-text-muted);
+    }
+
+    .dish-editor-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .category-editor-card .dish-editor-actions .btn-icon {
+      flex: 1;
+      width: auto;
+    }
+
+    /* Inline form for editing / adding a dish or category */
+    .dish-form-box {
+      padding: 12px;
+      background: var(--ui-surface-alt);
+      border: 1px solid var(--ui-primary);
+      border-radius: var(--ui-radius-sm);
+    }
+
+    .dish-form-box h4 {
+      margin: 0 0 10px 0;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ui-primary);
+    }
+
+    .tag-checkbox-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .tag-pill-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border: 1px solid var(--ui-border-strong);
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--ui-surface);
+      cursor: pointer;
+      user-select: none;
+      margin: 0;
+    }
+
+    .tag-pill-label:has(input:checked) {
+      background: var(--ui-primary);
+      color: var(--ui-primary-fg);
+      border-color: var(--ui-primary);
+    }
+
+    .tag-pill-label input {
+      display: none;
+    }
+
+    /* Export card */
+    .export-card {
+      border: 1px solid var(--ui-border);
+      border-radius: var(--ui-radius-md);
+      padding: 14px;
+      background: var(--ui-surface-alt);
+      margin-bottom: 14px;
+    }
+
+    .export-card h3 {
+      margin: 0 0 6px 0;
+      font-size: 14px;
+    }
+
+    .export-card p {
+      margin: 0 0 12px 0;
+      font-size: 12.5px;
+      color: var(--ui-text-muted);
+      line-height: 1.45;
+    }
+
+    .export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       7. RIGHT PANEL: LIVE A4 MENU SHEET PREVIEW
+       ========================================================================== */
+    .preview-stage {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      overflow: auto;
+      background-image: radial-gradient(var(--ui-stage-dot) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Right panel: fixed toolbar (like the editor on the left) + scrolling preview area */
+    .preview-pane {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-toolbar {
+      flex-shrink: 0;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: var(--ui-toolbar-bg);
+      border: none;
+      border-bottom: 1px solid var(--ui-border);
+      border-radius: 0;
+      font-size: 12px;
+      color: var(--ui-text-muted);
+    }
+
+    .preview-badge {
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+      display: inline-block;
+    }
+
+    /* Dropdown arrow, spaced from the border */
+    #selectCurrency,
+    #selectShowTags,
+    #selectPageFormat,
+    #fontGrid select,
+    #selectShowHeader,
+    #frameSelector,
+    #leaderSelector {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 36px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 12 8' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+    }
+
+    html[data-ui-theme="dark"] #selectCurrency,
+    html[data-ui-theme="dark"] #selectShowTags,
+    html[data-ui-theme="dark"] #selectPageFormat,
+    html[data-ui-theme="dark"] #fontGrid select,
+    html[data-ui-theme="dark"] #selectShowHeader,
+    html[data-ui-theme="dark"] #frameSelector,
+    html[data-ui-theme="dark"] #leaderSelector {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 12 8' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+    }
+
+
+    /* While zoomed, the sheet items are not selectable: the view can only be panned */
+    .preview-stage.is-zoomed { cursor: grab; }
+    .preview-stage.is-zoomed .menu-sheet,
+    .preview-stage.is-zoomed .menu-sheet * { pointer-events: none; user-select: none; }
+    .preview-stage.is-dragging { cursor: grabbing; user-select: none; }
+
+    .zoom-controls { display: inline-flex; gap: 4px; margin-right: 4px; }
+    .zoom-controls #btnZoomReset { min-width: 52px; }
+
+    /* Undo / Redo */
+    .preview-toolbar-end {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Color and font customization */
+    .color-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .color-field-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      height: 34px;
+      padding: 4px 8px;
+      border: 1px solid var(--ui-border-strong);
+      border-radius: var(--ui-radius-sm);
+      background: var(--ui-surface);
+      color: inherit;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .color-chip {
+      flex: 1;
+      height: 100%;
+      border-radius: 3px;
+      border: 1px solid var(--ui-border-strong);
+    }
+
+    .color-palette {
+      position: fixed;
+      z-index: 1000;
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      box-sizing: border-box;
+      gap: 5px;
+      padding: 8px;
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border-strong);
+      border-radius: var(--ui-radius-sm);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      color: var(--ui-text);
+    }
+
+    .color-palette[hidden] { display: none; }
+
+    .color-palette button {
+      width: 100%;
+      aspect-ratio: 1;
+      padding: 0;
+      border: 1px solid var(--ui-border-strong);
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .color-palette button[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 1px; }
+
+    .color-palette .palette-default {
+      aspect-ratio: auto;
+      grid-column: 1 / -1;
+      width: auto;
+      height: auto;
+      padding: 3px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 11px;
+    }
+
+    #previewFooter, #previewFooter * {
+      color: var(--c-note, var(--menu-text-muted));
+      font-family: var(--f-note, var(--menu-font-body));
+    }
+
+    /* Logo upload */
+    .logo-picker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border: 1px dashed var(--ui-border-strong);
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-surface-alt);
+    }
+
+    .logo-picker .btn {
+      flex-shrink: 0;
+    }
+
+    .logo-picker .btn[hidden] {
+      display: none;
+    }
+
+    .logo-file-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+      color: var(--ui-text-subtle);
+    }
+
+    /* Restaurant logo */
+    .menu-logo {
+      max-width: 60%;
+      max-height: 28mm;
+      margin-bottom: 10px;
+    }
+
+    /* A4 sheet */
+    .menu-sheet {
+      width: 210mm;
+      height: 297mm;
+      flex-shrink: 0;
+      overflow: hidden;
+      zoom: var(--preview-scale, 1);
+      margin-left: auto;
+      margin-right: auto;
+      background-color: var(--menu-bg);
+      color: var(--menu-text);
+      font-family: var(--menu-font-body);
+      padding: 18mm 18mm 16mm 18mm;
+      box-shadow: var(--ui-shadow-paper);
+      border-radius: 3px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Menu header */
+    .menu-header {
+      text-align: var(--menu-header-align);
+      margin-bottom: var(--gapHeader, 28px);
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--menu-border);
+      position: relative;
+    }
+
+    .menu-sheet[data-theme="modern-bistro"] .menu-header {
+      border-bottom: 3px solid var(--c-accent, var(--menu-accent));
+      padding-bottom: 14px;
+    }
+
+    .menu-ornament {
+      color: var(--c-accent, var(--menu-accent));
+      font-size: 14px;
+      letter-spacing: 0.35em;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .menu-sheet[data-theme="modern-bistro"] .menu-ornament {
+      display: none;
+    }
+
+    .menu-restaurant-name {
+      font-family: var(--f-title, var(--menu-font-heading));
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin: 0 0 6px 0;
+      color: var(--c-title, var(--menu-text));
+      line-height: 1.15;
+    }
+
+    .menu-sheet[data-theme="modern-bistro"] .menu-restaurant-name {
+      letter-spacing: -0.03em;
+      text-transform: none;
+      font-size: 34px;
+    }
+
+    .menu-subtitle {
+      font-size: 14.5px;
+      font-style: italic;
+      color: var(--c-subtitle, var(--menu-text-muted));
+      font-family: var(--f-subtitle, var(--menu-font-body));
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .menu-sheet[data-theme="modern-bistro"] .menu-subtitle {
+      font-style: normal;
+      font-weight: 500;
+    }
+
+    /* Categories & dishes body */
+    .menu-content {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--gapCategories, 26px);
+      align-content: start;
+    }
+
+    .menu-category {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .menu-category-title {
+      font-family: var(--f-category, var(--menu-font-heading));
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--c-category, var(--menu-accent));
+      text-align: var(--menu-cat-align);
+      margin: 0 0 14px 0;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--menu-border);
+    }
+
+    .menu-sheet[data-theme="modern-bistro"] .menu-category-title {
+      letter-spacing: 0.04em;
+      font-size: 15px;
+      border-bottom: 2px solid var(--menu-text);
+      color: var(--c-category, var(--menu-text));
+    }
+
+    .menu-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gapItems, 13px);
+    }
+
+    .menu-category[data-columns="2"] .menu-items-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 28px;
+      row-gap: var(--gapItems, 13px);
+      align-items: start;
+    }
+
+    .menu-item {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .menu-item-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 3px;
+    }
+
+    .menu-item-name {
+      font-family: var(--f-dish, var(--menu-font-heading));
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--c-dish, var(--menu-text));
+      line-height: 1.3;
+    }
+
+    .menu-item-leader {
+      flex: 1;
+      border-bottom: 1px dotted var(--c-leader, var(--menu-border));
+      margin: 0 4px;
+      position: relative;
+      top: -3px;
+      min-width: 14px;
+    }
+
+    .menu-sheet[data-leader="dashed"] .menu-item-leader { border-bottom-style: dashed; }
+    .menu-sheet[data-leader="solid"] .menu-item-leader { border-bottom-style: solid; }
+    .menu-sheet[data-leader="none"] .menu-item-leader { display: none; }
+
+    .menu-item-price {
+      font-family: var(--f-price, var(--menu-font-heading));
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--c-price, var(--menu-accent));
+      white-space: nowrap;
+    }
+
+    .menu-sheet[data-theme="modern-bistro"] .menu-item-price {
+      color: var(--c-price, var(--menu-text));
+    }
+
+    .menu-item-desc {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--c-desc, var(--menu-text-muted));
+      font-family: var(--f-desc, var(--menu-font-body));
+      margin: 0;
+    }
+
+    .menu-item-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 5px;
+    }
+
+    .menu-tag {
+      font-family: var(--f-tags, var(--ui-font-sans));
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      padding: 1.5px 6px;
+      border-radius: 3px;
+      background-color: var(--menu-badge-bg);
+      color: var(--menu-badge-text);
+      border: 1px solid var(--menu-border);
+    }
+
+    /* Footer */
+    .menu-footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--menu-border);
+      text-align: center;
+      font-size: 11px;
+      color: var(--menu-text-muted);
+      line-height: 1.5;
+    }
+
+    .menu-footer-note {
+      margin: 0;
+      white-space: pre-line;
+    }
+
+    .menu-item-allergens {
+      font-family: var(--ui-font-sans);
+      font-size: 9px;
+      font-weight: 600;
+      line-height: 0;
+      color: var(--menu-text-muted);
+    }
+
+    .menu-allergen-legend {
+      margin: 0 0 6px;
+      font-size: 10px;
+    }
+
+    /* Allergen selector in the dish form (interface colors, not the menu's) */
+    .allergen-popover {
+      position: fixed;
+      z-index: 1000;
+      box-sizing: border-box;
+      max-height: 60vh;
+      overflow-y: auto;
+      padding: 8px;
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border-strong);
+      border-radius: var(--ui-radius-sm);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .allergen-popover[hidden] { display: none; }
+
+    .tag-pill-label.allergen-pill {
+      margin: 0;
+      color: inherit;
+    }
+
+    .tag-pill-label.allergen-pill input {
+      display: inline-block;
+      width: auto;
+      margin: 0;
+    }
+
+    @media screen {
+      #previewName,
+      #previewSubtitle,
+      #previewFooterNote,
+      .menu-category-title,
+      .menu-item {
+        cursor: pointer;
+        border-radius: 4px;
+        transition: outline-color 0.15s ease;
+        outline: 1.5px dashed transparent;
+        outline-offset: 4px;
+      }
+
+      #previewName:hover,
+      #previewSubtitle:hover,
+      #previewFooterNote:hover,
+      .menu-category-title:hover,
+      .menu-item:hover {
+        outline-color: var(--menu-accent);
+      }
+    }
+
+    /* Toast / non-blocking notification */
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--ui-primary);
+      color: var(--ui-primary-fg);
+      padding: 11px 16px;
+      border-radius: var(--ui-radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--ui-shadow-md);
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast-banner.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* In-app confirmation dialog (no window.confirm) */
+    .confirm-bar {
+      background: var(--ui-danger-soft);
+      border: 1px solid var(--ui-danger-border);
+      border-radius: var(--ui-radius-sm);
+      padding: 10px 12px;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ui-danger-text);
+    }
+
+    /* The preview scrolls internally: scrollbars always stay visible */
+    @media screen and (min-width: 1025px) {
+      .preview-pane {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+    }
+
+    /* ==========================================================================
+       8. MOBILE & TABLET RESPONSIVENESS
+       ========================================================================== */
+    @media screen and (max-width: 1024px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .editor-panel {
+        height: auto;
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid var(--ui-border);
+      }
+
+      .preview-stage {
+        padding: 20px 12px;
+      }
+
+    }
+
+    @media (max-width: 600px) {
+      .theme-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       9. A4 PRINT RULES (@media print)
+       ========================================================================== */
+    /* Fit the content to a single A4 page (preview and print) */
+    .menu-sheet > * {
+      zoom: var(--print-fit, 1);
+    }
+
+    .menu-sheet.is-measuring {
+      height: auto;
+      zoom: 1;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+
+      .editor-panel,
+      .preview-toolbar,
+      .toast-banner {
+        display: none !important;
+      }
+
+      .app-shell {
+        display: block !important;
+      }
+
+      .preview-stage {
+        padding: 0 !important;
+        background: none !important;
+        display: block !important;
+      }
+
+      .menu-sheet {
+        zoom: 1 !important;
+        width: 210mm !important;
+        max-width: 210mm !important;
+        min-height: 0 !important;
+        height: 296.8mm !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         LEFT PANEL: EDITOR CONTROLS
+         ====================================================================== -->
+    <aside class="editor-panel" aria-label="Menu control panel">
+      <header class="editor-header">
+        <div class="brand-title">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+            </svg>
+          </div>
+          <div>
+            <h1>One Page Menu Builder</h1>
+            <span class="brand-subtitle">Open Source Generator v1.0</span>
+          </div>
+        </div>
+        <div class="header-controls">
+          <div class="ui-theme-switcher" id="uiThemeSwitcher" role="group" aria-label="Interface theme">
+            <button type="button" class="ui-theme-btn" data-ui-theme="system" aria-pressed="true" title="System theme" aria-label="System theme">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </button>
+            <button type="button" class="ui-theme-btn" data-ui-theme="light" aria-pressed="false" title="Light theme" aria-label="Light theme">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            </button>
+            <button type="button" class="ui-theme-btn" data-ui-theme="dark" aria-pressed="false" title="Dark theme" aria-label="Dark theme">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Tab navigation -->
+      <nav class="editor-tabs" role="tablist" aria-label="Editor sections">
+        <button type="button" class="tab-btn" role="tab" id="tab-info" aria-selected="true" aria-controls="panel-info" data-tab="info">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Venue
+      </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-style" aria-selected="false" aria-controls="panel-style" data-tab="style">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+        Style
+      </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-menu" aria-selected="false" aria-controls="panel-menu" data-tab="menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        Dishes
+      </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-export" aria-selected="false" aria-controls="panel-export" data-tab="export">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export
+      </button>
+      </nav>
+
+      <!-- Tab content -->
+      <div class="editor-body">
+        <!-- TAB 1: VENUE INFORMATION -->
+        <section id="panel-info" class="tab-panel active" role="tabpanel" aria-labelledby="tab-info">
+          <h2 class="section-title">Restaurant Information</h2>
+
+          <div class="form-group">
+            <label for="inputRestaurantName">Venue name</label>
+            <input type="text" id="inputRestaurantName" placeholder="E.g. Osteria della Torre" maxlength="80">
+          </div>
+
+          <div class="form-group">
+            <label for="inputSubtitle">Subtitle</label>
+            <input type="text" id="inputSubtitle" placeholder="E.g. Local cuisine, handmade fresh pasta and a historic cellar" maxlength="140">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="form-group">
+              <label for="selectCurrency">Price currency</label>
+              <select id="selectCurrency">
+                <option value="€">Euro (€)</option>
+                <option value="$">US Dollar ($)</option>
+                <option value="£">Pound sterling (£)</option>
+                <option value="CHF">Swiss franc (CHF)</option>
+                <option value="">Hide currency</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="selectShowTags">Custom tags</label>
+              <select id="selectShowTags">
+                <option value="show">Show</option>
+                <option value="hide">Hide</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="inputFooterNote">Footer note</label>
+            <input type="text" id="inputFooterNote" placeholder="E.g. Cover charge € 2.50 • Homemade bread included • Please inform our staff of any allergies.">
+            <span class="hint-text">Ideal for cover charge, allergen notice (EU Reg. 1169/2011), Wi-Fi or website.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="btnChooseLogo">Venue logo</label>
+            <input type="file" id="inputLogo" accept="image/png,image/jpeg,image/webp" hidden>
+            <div class="logo-picker">
+              <button type="button" class="btn btn-primary btn-sm" id="btnChooseLogo">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Choose file
+            </button>
+              <span class="logo-file-name" id="logoFileName" aria-live="polite">No file chosen</span>
+              <button type="button" class="btn btn-danger btn-sm" id="btnRemoveLogo" hidden>Remove</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="selectShowHeader">Header</label>
+            <select id="selectShowHeader">
+              <option value="show">Show</option>
+              <option value="hide">Hide</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- TAB 2: STYLE & LAYOUT -->
+        <section id="panel-style" class="tab-panel" role="tabpanel" aria-labelledby="tab-style">
+          <h2 class="section-title">Page Format</h2>
+          <div class="form-group">
+            <label for="selectPageFormat">Sheet format</label>
+            <select id="selectPageFormat">
+              <option value="A4">A4 (210 × 297 mm)</option>
+              <option value="A5">A5 (148 × 210 mm)</option>
+            </select>
+          </div>
+
+          <h2 class="section-title">Visual Theme</h2>
+          <div class="theme-grid" id="themeSelector" role="group" aria-label="Visual theme selection">
+            <button type="button" class="theme-card" data-theme="fine-dining" aria-pressed="true">
+              <div class="theme-swatch">
+                <span class="swatch-dot" style="background:#fffefb"></span>
+                <span class="swatch-dot" style="background:#9a7b3e"></span>
+                <span class="swatch-dot" style="background:#1c1917"></span>
+              </div>
+              <span class="theme-name">Classic Fine Dining</span>
+              <span class="theme-desc">Serif typography, golden rules, centered layout</span>
+            </button>
+
+            <button type="button" class="theme-card" data-theme="modern-bistro" aria-pressed="false">
+              <div class="theme-swatch">
+                <span class="swatch-dot" style="background:#ffffff"></span>
+                <span class="swatch-dot" style="background:#09090b"></span>
+                <span class="swatch-dot" style="background:#71717a"></span>
+              </div>
+              <span class="theme-name">Modern Bistro</span>
+              <span class="theme-desc">Clean sans-serif, left-aligned, crisp</span>
+            </button>
+
+            <button type="button" class="theme-card" data-theme="rustic-osteria" aria-pressed="false">
+              <div class="theme-swatch">
+                <span class="swatch-dot" style="background:#f7f1e5"></span>
+                <span class="swatch-dot" style="background:#8f3224"></span>
+                <span class="swatch-dot" style="background:#2c1e16"></span>
+              </div>
+              <span class="theme-name">Rustic Osteria</span>
+              <span class="theme-desc">Warm ivory paper, terracotta/burgundy accents</span>
+            </button>
+
+            <button type="button" class="theme-card" data-theme="evening-lounge" aria-pressed="false">
+              <div class="theme-swatch">
+                <span class="swatch-dot" style="background:#141518"></span>
+                <span class="swatch-dot" style="background:#d4af37"></span>
+                <span class="swatch-dot" style="background:#f3f1ec"></span>
+              </div>
+              <span class="theme-name">Evening Lounge</span>
+              <span class="theme-desc">Dark charcoal background with gold details</span>
+            </button>
+
+            <button type="button" class="theme-card" data-theme="mediterranean" aria-pressed="false">
+              <div class="theme-swatch">
+                <span class="swatch-dot" style="background:#f7fbfc"></span>
+                <span class="swatch-dot" style="background:#146c8f"></span>
+                <span class="swatch-dot" style="background:#10283a"></span>
+              </div>
+              <span class="theme-name">Mediterranean</span>
+              <span class="theme-desc">Whitewash and sea blue, ideal for seafood</span>
+            </button>
+
+            <button type="button" class="theme-card" data-theme="botanical-garden" aria-pressed="false">
+              <div class="theme-swatch">
+                <span class="swatch-dot" style="background:#f5f7f0"></span>
+                <span class="swatch-dot" style="background:#47703c"></span>
+                <span class="swatch-dot" style="background:#1f2a1d"></span>
+              </div>
+              <span class="theme-name">Botanical Garden</span>
+              <span class="theme-desc">Sage green and natural tones, plant-based cuisine</span>
+            </button>
+
+            <button type="button" class="theme-card" data-theme="pastry-shop" aria-pressed="false">
+              <div class="theme-swatch">
+                <span class="swatch-dot" style="background:#fff7f6"></span>
+                <span class="swatch-dot" style="background:#a8475f"></span>
+                <span class="swatch-dot" style="background:#3d2224"></span>
+              </div>
+              <span class="theme-name">Pastry Shop</span>
+              <span class="theme-desc">Powder pink and cocoa, for desserts and café</span>
+            </button>
+
+            <button type="button" class="theme-card" data-theme="wine-bar" aria-pressed="false">
+              <div class="theme-swatch">
+                <span class="swatch-dot" style="background:#2a1018"></span>
+                <span class="swatch-dot" style="background:#e0a98f"></span>
+                <span class="swatch-dot" style="background:#f6ece6"></span>
+              </div>
+              <span class="theme-name">Wine Bar</span>
+              <span class="theme-desc">Wine-dark background with rose-gold details</span>
+            </button>
+          </div>
+
+          <h2 class="section-title">Special Theme</h2>
+          <div class="theme-grid" id="themeSelectorSpecial" role="group" aria-label="Holiday special theme selection">
+            <button type="button" class="theme-card" data-theme="christmas" aria-pressed="false">
+              <div class="theme-swatch">
+                <span class="swatch-dot" style="background:#12301f"></span>
+                <span class="swatch-dot" style="background:#e2bc63"></span>
+                <span class="swatch-dot" style="background:#f7f1e1"></span>
+              </div>
+              <span class="theme-name">Christmas</span>
+              <span class="theme-desc">Fir green with gold details</span>
+            </button>
+
+            <button type="button" class="theme-card" data-theme="new-years-eve" aria-pressed="false">
+              <div class="theme-swatch">
+                <span class="swatch-dot" style="background:#0d1022"></span>
+                <span class="swatch-dot" style="background:#e6cc8a"></span>
+                <span class="swatch-dot" style="background:#f4f1ea"></span>
+              </div>
+              <span class="theme-name">New Year's Eve</span>
+              <span class="theme-desc">Midnight blue with champagne highlights</span>
+            </button>
+
+            <button type="button" class="theme-card" data-theme="valentines-day" aria-pressed="false">
+              <div class="theme-swatch">
+                <span class="swatch-dot" style="background:#fff5f5"></span>
+                <span class="swatch-dot" style="background:#b4173a"></span>
+                <span class="swatch-dot" style="background:#3b1219"></span>
+              </div>
+              <span class="theme-name">Valentine's Day</span>
+              <span class="theme-desc">Powder pink and passion red</span>
+            </button>
+
+            <button type="button" class="theme-card" data-theme="easter" aria-pressed="false">
+              <div class="theme-swatch">
+                <span class="swatch-dot" style="background:#fbf9ef"></span>
+                <span class="swatch-dot" style="background:#76579b"></span>
+                <span class="swatch-dot" style="background:#2f3327"></span>
+              </div>
+              <span class="theme-name">Easter</span>
+              <span class="theme-desc">Pastel spring tones</span>
+            </button>
+
+            <button type="button" class="theme-card" data-theme="halloween" aria-pressed="false">
+              <div class="theme-swatch">
+                <span class="swatch-dot" style="background:#17101f"></span>
+                <span class="swatch-dot" style="background:#f28c28"></span>
+                <span class="swatch-dot" style="background:#f3e9dc"></span>
+              </div>
+              <span class="theme-name">Halloween</span>
+              <span class="theme-desc">Night purple and pumpkin orange</span>
+            </button>
+
+            <button type="button" class="theme-card" data-theme="carnival" aria-pressed="false">
+              <div class="theme-swatch">
+                <span class="swatch-dot" style="background:#fffaf0"></span>
+                <span class="swatch-dot" style="background:#d6246e"></span>
+                <span class="swatch-dot" style="background:#2a1745"></span>
+              </div>
+              <span class="theme-name">Carnival</span>
+              <span class="theme-desc">Bright colors and confetti</span>
+            </button>
+          </div>
+
+          <h2 class="section-title">Sheet Frame</h2>
+          <div class="form-group">
+            <label id="labelFrameStyle" for="frameSelector">Frame style</label>
+            <select id="frameSelector" aria-labelledby="labelFrameStyle">
+              <option value="none">None</option>
+              <option value="single">Single</option>
+              <option value="double">Double</option>
+              <option value="thick">Thick</option>
+              <option value="duo">Thick and thin</option>
+              <option value="dashed">Dashed</option>
+              <option value="dotted">Dotted</option>
+              <option value="rounded">Rounded</option>
+              <option value="corners">Corners only</option>
+            </select>
+          </div>
+
+          <h2 class="section-title">Dish and Price Separator</h2>
+          <div class="form-group">
+            <label id="labelLeaderStyle" for="leaderSelector">Separator style</label>
+            <select id="leaderSelector" aria-labelledby="labelLeaderStyle">
+              <option value="none">None</option>
+              <option value="dotted">Dots</option>
+              <option value="dashed">Dashes</option>
+              <option value="solid">Line</option>
+            </select>
+          </div>
+
+          <h2 class="section-title">Spacing</h2>
+          <div class="form-group">
+            <label id="label-gapItems">Between dishes</label>
+            <div class="segmented-control" data-spacing="gapItems" style="grid-template-columns: repeat(3, 1fr);" role="group" aria-labelledby="label-gapItems">
+              <button type="button" class="segment-btn" data-value="small" aria-pressed="false">Tight</button>
+              <button type="button" class="segment-btn" data-value="" aria-pressed="false">Normal</button>
+              <button type="button" class="segment-btn" data-value="large" aria-pressed="false">Wide</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label id="label-gapCategories">Between categories</label>
+            <div class="segmented-control" data-spacing="gapCategories" style="grid-template-columns: repeat(3, 1fr);" role="group" aria-labelledby="label-gapCategories">
+              <button type="button" class="segment-btn" data-value="small" aria-pressed="false">Tight</button>
+              <button type="button" class="segment-btn" data-value="" aria-pressed="false">Normal</button>
+              <button type="button" class="segment-btn" data-value="large" aria-pressed="false">Wide</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label id="label-gapHeader">Between header and content</label>
+            <div class="segmented-control" data-spacing="gapHeader" style="grid-template-columns: repeat(3, 1fr);" role="group" aria-labelledby="label-gapHeader">
+              <button type="button" class="segment-btn" data-value="small" aria-pressed="false">Tight</button>
+              <button type="button" class="segment-btn" data-value="" aria-pressed="false">Normal</button>
+              <button type="button" class="segment-btn" data-value="large" aria-pressed="false">Wide</button>
+            </div>
+          </div>
+
+          <h2 class="section-title">Custom Colors</h2>
+          <div class="color-grid" id="colorGrid"></div>
+          <h2 class="section-title">Custom Fonts</h2>
+          <div class="color-grid" id="fontGrid"></div>
+          <button type="button" class="btn btn-sm btn-block" id="btnResetCustom">Reset theme colors and fonts</button>
+        </section>
+
+        <!-- TAB 3: CATEGORIES & DISHES -->
+        <section id="panel-menu" class="tab-panel" role="tabpanel" aria-labelledby="tab-menu">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+            <h2 class="section-title" style="margin:0;">Categories and Dishes</h2>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddCategory">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New Category
+          </button>
+          </div>
+
+          <button type="button" class="btn btn-sm btn-block" id="btnAllergenLegend" aria-pressed="false" style="margin-bottom:14px;">Generate allergen legend</button>
+
+          <div id="categoriesEditorContainer"></div>
+        </section>
+
+        <!-- TAB 4: EXPORT & DATA -->
+        <section id="panel-export" class="tab-panel" role="tabpanel" aria-labelledby="tab-export">
+          <h2 class="section-title">Export and Print</h2>
+
+          <div class="export-card">
+            <h3 id="printCardTitle">Print or Save as PDF (A4)</h3>
+            <p id="printCardDesc">Generates the print-ready document on A4 paper without any editor elements. In the print dialog, choose "Save as PDF".</p>
+            <button type="button" class="btn btn-primary btn-block" id="btnPrintSecondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print / Save PDF
+          </button>
+          </div>
+
+          <div class="export-card">
+            <h3>Export Standalone HTML</h3>
+            <p>Download a single clean, self-contained <code>.html</code> file with the chosen theme, ready to upload to the restaurant's website or link from a QR code.</p>
+            <button type="button" class="btn btn-block" id="btnExportHtml">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            Download Menu HTML (.html)
+          </button>
+          </div>
+
+          <div class="export-card">
+            <h3>Data Backup (Open Source JSON)</h3>
+            <p>Save the entire menu as JSON to archive it, share it or re-import it later.</p>
+            <div class="export-actions">
+              <button type="button" class="btn" id="btnExportJson" style="flex:1;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export JSON
+            </button>
+              <button type="button" class="btn" id="btnImportJsonTrigger" style="flex:1;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Import JSON
+            </button>
+              <input type="file" id="inputImportJson" accept=".json,application/json" hidden>
+            </div>
+          </div>
+
+          <div class="export-card">
+            <h3>Local Storage Management</h3>
+            <p>Restore the Osteria della Torre demo data or completely clear the sheet to start from scratch.</p>
+            <div class="export-actions">
+              <button type="button" class="btn" id="btnResetDemo" style="flex:1;">Restore Example</button>
+              <button type="button" class="btn btn-danger" id="btnClearAll" style="flex:1;">Clear All</button>
+            </div>
+            <div id="resetConfirmContainer"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Fixed editor footer -->
+      <footer class="editor-footer">
+        <button type="button" class="btn btn-primary btn-block" id="btnPrintMain">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Print / Save PDF
+      </button>
+      </footer>
+    </aside>
+
+    <!-- ======================================================================
+         RIGHT PANEL: LIVE A4 MENU SHEET PREVIEW
+         ====================================================================== -->
+    <section class="preview-pane">
+      <div class="preview-toolbar">
+        <span class="preview-badge">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="previewFormatLabel">Live Preview A4 Format (210 × 297 mm)</span>
+        </span>
+        <span class="preview-toolbar-end">
+          <span class="zoom-controls" role="group" aria-label="Preview zoom">
+            <button type="button" class="btn btn-sm" id="btnZoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+            <button type="button" class="btn btn-sm" id="btnZoomReset" title="Reset zoom">100%</button>
+            <button type="button" class="btn btn-sm" id="btnZoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+          </span>
+          <button type="button" class="btn btn-sm" id="btnUndo" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+          <button type="button" class="btn btn-sm" id="btnRedo" title="Redo (Ctrl+Y)" disabled>↷ Redo</button>
+        </span>
+      </div>
+
+      <main class="preview-stage" aria-label="Live menu preview">
+      <article class="menu-sheet" id="menuSheet" data-theme="fine-dining" data-frame="single" aria-label="Restaurant menu sheet">
+        <header class="menu-header">
+          <span class="menu-ornament" aria-hidden="true">✦ ✦ ✦</span>
+          <div><img class="menu-logo" id="previewLogo" alt="Restaurant logo" hidden></div>
+          <h1 class="menu-restaurant-name" id="previewName"></h1>
+          <p class="menu-subtitle" id="previewSubtitle"></p>
+        </header>
+
+        <div class="menu-content" id="previewContent"></div>
+
+        <footer class="menu-footer" id="previewFooter">
+          <p class="menu-allergen-legend" id="previewAllergenLegend" hidden></p>
+          <p class="menu-footer-note" id="previewFooterNote"></p>
+        </footer>
+      </article>
+      </main>
+    </section>
+  </div>
+
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ========================================================================
+         1. CONSTANTS & ALLERGEN CONFIGURATION
+         ======================================================================== */
+      const STORAGE_KEY = "one_page_menu_builder_v1";
+      const UI_THEME_STORAGE_KEY = "one_page_menu_builder_ui_theme_v1";
+
+      // The 14 official allergens (Annex II, EU Reg. 1169/2011): the number is the printed code
+      const ALLERGENS = [
+        "Gluten",
+        "Crustaceans",
+        "Eggs",
+        "Fish",
+        "Peanuts",
+        "Soy",
+        "Milk (lactose)",
+        "Tree nuts",
+        "Celery",
+        "Mustard",
+        "Sesame",
+        "Sulphur dioxide and sulphites",
+        "Lupin",
+        "Molluscs"
+      ].map((name, index) => ({ num: index + 1, name }));
+
+      function sanitizeAllergens(raw) {
+        if (!Array.isArray(raw)) return [];
+        return ALLERGENS.map(a => a.num).filter(num => raw.includes(num));
+      }
+
+      function usedAllergens() {
+        const used = new Set(state.categories.flatMap(cat => cat.items.flatMap(item => item.allergens || [])));
+        return ALLERGENS.filter(a => used.has(a.num));
+      }
+
+      function allergenLegendText() {
+        if (!state.showAllergenLegend) return "";
+        const list = usedAllergens().map(a => `${a.num}. ${a.name}`).join(" • ");
+        return list ? `Allergens: ${list}` : "";
+      }
+
+      /* ========================================================================
+         1B. INTERFACE THEME MANAGEMENT (SYSTEM / LIGHT / DARK)
+         ======================================================================== */
+      const systemColorSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+      let uiThemePreference = loadUiThemePreference();
+
+      function loadUiThemePreference() {
+        try {
+          const saved = localStorage.getItem(UI_THEME_STORAGE_KEY);
+          if (saved === "light" || saved === "dark" || saved === "system") {
+            return saved;
+          }
+        } catch (err) {
+          console.warn("Unable to read the UI theme preference:", err);
+        }
+        return "system";
+      }
+
+      function applyUiTheme(preference) {
+        uiThemePreference = preference;
+        const resolved = preference === "system"
+          ? (systemColorSchemeQuery.matches ? "dark" : "light")
+          : preference;
+
+        document.documentElement.dataset.uiTheme = resolved;
+
+        document.querySelectorAll(".ui-theme-btn").forEach(btn => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.uiTheme === preference));
+        });
+      }
+
+      function setUiThemePreference(preference) {
+        applyUiTheme(preference);
+        try {
+          localStorage.setItem(UI_THEME_STORAGE_KEY, preference);
+        } catch (err) {
+          console.warn("Saving the UI theme failed:", err);
+        }
+      }
+
+      // When printing, the browser simulates the light scheme: the interface must stay as it is
+      let isPrinting = false;
+
+      function syncSystemTheme() {
+        if (uiThemePreference === "system" && !isPrinting && !window.matchMedia("print").matches) {
+          applyUiTheme("system");
+        }
+      }
+
+      systemColorSchemeQuery.addEventListener("change", syncSystemTheme);
+      window.addEventListener("beforeprint", () => { isPrinting = true; });
+      window.addEventListener("afterprint", () => {
+        isPrinting = false;
+        setTimeout(syncSystemTheme, 0);
+      });
+
+      /* ========================================================================
+         2. DEFAULT INITIAL STATE (OSTERIA DELLA TORRE)
+         ======================================================================== */
+      function createDefaultState() {
+        return {
+          restaurantName: "Osteria della Torre",
+          subtitle: "Traditional Italian cuisine, fresh pasta rolled by hand and a cellar of local wines",
+          currency: "€",
+          footerNote: "Cover charge € 2.50 (naturally leavened bread and hand-stretched breadsticks included).\nDear guests, please inform our staff of any food allergies or intolerances.",
+          theme: "fine-dining",
+          frameStyle: "single",
+          leaderStyle: "",
+          gapItems: "",
+          gapCategories: "",
+          gapHeader: "",
+          categories: [
+            {
+              id: "cat-1",
+              name: "Starters",
+              columns: 1,
+              items: [
+                {
+                  id: "dish-101",
+                  name: "Hand-Cut Piedmontese Fassona Beef Tartare",
+                  price: 15.00,
+                  description: "With marinated egg yolk, Pantelleria capers and 36-month Parmigiano Reggiano.",
+                  tags: ["Gluten-Free", "Chef's Choice"]
+                },
+                {
+                  id: "dish-102",
+                  name: "Mantuan Pumpkin Flan on Monte Veronese Fondue",
+                  price: 13.00,
+                  description: "Soft rosemary-roasted pumpkin flan served on a warm cream of PDO mountain cheese with crumbled amaretti.",
+                  tags: ["Vegetarian", "Gluten-Free"]
+                }
+              ]
+            },
+            {
+              id: "cat-2",
+              name: "First Courses",
+              columns: 1,
+              items: [
+                {
+                  id: "dish-201",
+                  name: "Press-Extruded Bigoli with Orange Duck Ragù",
+                  price: 16.00,
+                  description: "Bronze-drawn pasta dressed with white duck ragù deglazed with red wine, candied orange zest and fine herbs.",
+                  tags: ["Chef's Choice"]
+                },
+                {
+                  id: "dish-202",
+                  name: "Amarone della Valpolicella Risotto with Late Radicchio",
+                  price: 17.50,
+                  description: "Carnaroli riserva rice creamed with Amarone DOCG wine, Treviso red radicchio PGI and roasted bone marrow (minimum 2 people).",
+                  tags: ["Gluten-Free"]
+                }
+              ]
+            },
+            {
+              id: "cat-3",
+              name: "Main Courses",
+              columns: 1,
+              items: [
+                {
+                  id: "dish-301",
+                  name: "Beef Cheek Braised in Ripasso with Soft Polenta",
+                  price: 21.00,
+                  description: "Beef cheek slow-cooked for 12 hours in Valpolicella Ripasso wine, served with Marano corn polenta.",
+                  tags: ["Gluten-Free", "Chef's Choice"]
+                }
+              ]
+            },
+            {
+              id: "cat-4",
+              name: "House Desserts",
+              columns: 1,
+              items: [
+                {
+                  id: "dish-401",
+                  name: "Traditional Tiramisù della Torre",
+                  price: 7.50,
+                  description: "Handmade ladyfingers soaked in 100% Arabica espresso, fresh mascarpone cream and Dutch-process bitter cocoa.",
+                  tags: ["Vegetarian"]
+                }
+              ]
+            }
+          ]
+        };
+      }
+
+      const CUSTOM_FIELDS = {
+        title: "Venue name",
+        subtitle: "Subtitle",
+        category: "Category names",
+        dish: "Dish names",
+        desc: "Descriptions",
+        price: "Prices"
+      };
+      const CUSTOM_COLORS = { bg: "Background", ...CUSTOM_FIELDS, tags: "Custom tags", note: "Footer note", leader: "Dish/price separator", border: "Lines and frame", accent: "Decorations" };
+      const CUSTOM_FONT_FIELDS = { ...CUSTOM_FIELDS, note: "Footer note", tags: "Custom tags" };
+      const COLOR_PALETTE = [
+        "#ffffff", "#fbf9ef", "#fff5f5", "#f5f7f0", "#f7fbfc", "#f7f1e1", "#efc4ca", "#c5dde6",
+        "#111111", "#4b5563", "#9ca3af", "#10283a", "#0d1022", "#12301f", "#2a1018", "#3b1219",
+        "#b4173a", "#8c344b", "#b45309", "#e2bc63", "#47703c", "#146c8f", "#1d4ed8", "#76579b"
+      ];
+
+      function themeColorVar(key) {
+        const bistrot = state.theme === "modern-bistro";
+        return {
+          bg: "--menu-bg", border: "--menu-border", accent: "--menu-accent", tags: "--menu-badge-text", note: "--menu-text-muted", leader: "--menu-border",
+          title: "--menu-text", dish: "--menu-text",
+          subtitle: "--menu-text-muted", desc: "--menu-text-muted",
+          category: bistrot ? "--menu-text" : "--menu-accent",
+          price: bistrot ? "--menu-text" : "--menu-accent"
+        }[key];
+      }
+      const FONT_OPTIONS = {
+        palatino: ["Palatino", '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif'],
+        georgia: ["Georgia", 'Georgia, "Times New Roman", serif'],
+        garamond: ["Garamond", 'Garamond, "EB Garamond", "Cormorant Garamond", serif'],
+        sans: ["Modern sans", '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'],
+        trebuchet: ["Trebuchet", '"Trebuchet MS", "Segoe UI", sans-serif'],
+        courier: ["Typewriter", '"Courier New", Courier, monospace'],
+        script: ["Script", '"Snell Roundhand", "Segoe Script", "Brush Script MT", cursive']
+      };
+
+      /* ========================================================================
+         3. CENTRALIZED STATE (SINGLE SOURCE OF TRUTH)
+         ======================================================================== */
+      // Decorative inner frame of the sheet (used by the preview and the export)
+      const FRAME_STYLES = {
+        single: c => `inset: 8mm; border: 1px solid ${c};`,
+        double: c => `inset: 7mm; border: 3px double ${c};`,
+        thick: c => `inset: 7mm; border: 4px solid ${c};`,
+        duo: c => `inset: 7mm; border: 3px solid ${c}; outline: 1px solid ${c}; outline-offset: -7px;`,
+        dashed: c => `inset: 8mm; border: 1.5px dashed ${c};`,
+        dotted: c => `inset: 8mm; border: 3px dotted ${c};`,
+        rounded: c => `inset: 8mm; border: 1.5px solid ${c}; border-radius: 6mm;`,
+        corners: c => {
+          const line = `linear-gradient(${c}, ${c})`;
+          const corners = ["left top", "right top", "left bottom", "right bottom"]
+            .map(pos => `${line} ${pos} / 16mm 2px no-repeat, ${line} ${pos} / 2px 16mm no-repeat`).join(", ");
+          return `inset: 8mm; background: ${corners}; -webkit-print-color-adjust: exact; print-color-adjust: exact;`;
+        }
+      };
+
+      let state = loadState();
+      // Transient editor state (not persisted in localStorage)
+      let editorUI = {
+        editingDish: null, // { catId, dishId | null }
+        editingCategory: null, // catId | null
+        collapsed: new Set() // ids of the collapsed categories
+      };
+
+      // History for Undo / Redo
+      const history = { undo: [], redo: [], current: JSON.stringify(state), lastField: null, lastTime: 0 };
+
+      function sanitizeCustom(raw) {
+        const clean = {};
+        if (!raw || typeof raw !== "object") return clean;
+        Object.keys(CUSTOM_COLORS).forEach(key => {
+          if (/^#[0-9a-f]{6}$/i.test(raw[key])) clean[key] = raw[key];
+        });
+        Object.keys(CUSTOM_FONT_FIELDS).map(fontKey).forEach(key => {
+          if (Object.prototype.hasOwnProperty.call(FONT_OPTIONS, raw[key])) clean[key] = raw[key];
+        });
+        return clean;
+      }
+
+      function fontKey(key) {
+        return `font${key[0].toUpperCase()}${key.slice(1)}`;
+      }
+
+      function setCustom(key, value) {
+        state.custom = { ...state.custom, [key]: value };
+        if (!value) delete state.custom[key];
+        commitState();
+      }
+
+      function generateId(prefix) {
+        return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      }
+
+      /* Holiday theme decorations: ornament, symbols beside the categories and corner motifs */
+      const FESTIVE_DECOR = {
+        "christmas": {
+          ornament: "❄ ✦ ❄", flank: "❄",
+          shape: "<path fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' d='M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9 3.5l3 3 3-3M9 20.5l3-3 3 3M3 11l4-1.5-.7-4M21 13l-4 1.5.7 4M3 13l4 1.5-.7 4M21 11l-4-1.5.7-4'/>"
+        },
+        "new-years-eve": {
+          ornament: "✧ ✦ ★ ✦ ✧", flank: "✦",
+          shape: "<path fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' d='M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4'/>"
+        },
+        "valentines-day": {
+          ornament: "♥ ♥ ♥", flank: "♥",
+          shape: "<path d='M12 21C5 15.5 2 12 2 8.2 2 5.3 4.2 3 7 3c2 0 3.8 1.1 5 3 1.2-1.9 3-3 5-3 2.800 0 5 2.300 5 5.200 0 3.800-3 7.300-10 12.800z'/>"
+        },
+        "easter": {
+          ornament: "❀ ✿ ❀", flank: "✿",
+          shape: "<g><circle cx='12' cy='5.5' r='4'/><circle cx='18.2' cy='10' r='4'/><circle cx='15.8' cy='17.3' r='4'/><circle cx='8.2' cy='17.3' r='4'/><circle cx='5.8' cy='10' r='4'/></g>"
+        },
+        "halloween": {
+          ornament: "☾ ✦ ☽", flank: "☾",
+          shape: "<g transform='translate(0 -8) scale(1 1.8)'><path d='M12 8.500C11 6.500 9 5.500 6 5.500c1 1 1.500 2 1.500 3.500C5.500 9 3.500 9.500 1.500 11.500c2-.5 3.500-.3 4.500.800C6.500 13.500 8 14.500 9.500 14.500c1 0 1.500-1 2.500-1s1.500 1 2.500 1c1.500 0 3-1 3.500-2.200 1-1.100 2.500-1.300 4.500-.800-2-2-4-2.500-6-2.500 0-1.500.5-2.500 1.500-3.500-3 0-5 1-6 3z'/></g>"
+        },
+        "carnival": {
+          ornament: "● ▲ ■", flank: "▲",
+          shape: "<path d='M12 2L22 20H2z'/>"
+        }
+      };
+
+      function festiveCss(theme, sheet, title, accent) {
+        const decor = FESTIVE_DECOR[theme];
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>${decor.shape}</svg>`;
+        const url = `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, "%27")}")`;
+        const mask = ["left top", "right top", "left bottom", "right bottom"]
+          .map(pos => `${url} ${pos} / 7mm 7mm no-repeat`).join(", ");
+        return `
+          ${sheet}::after { content: ""; position: absolute; inset: 10mm; background: ${accent}; -webkit-mask: ${mask}; mask: ${mask}; pointer-events: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          ${title}::before { content: "${decor.flank}\\FE0E"; margin-right: 0.7em; }
+          ${title}::after { content: "${decor.flank}\\FE0E"; margin-left: 0.7em; }`;
+      }
+
+      function frameCss(style, sheet, color) {
+        if (!FRAME_STYLES[style]) return "";
+        return `${sheet}::before { content: ""; position: absolute; pointer-events: none; ${FRAME_STYLES[style](color)} }`;
+      }
+
+      function ornamentText() {
+        return FESTIVE_DECOR[state.theme] ? FESTIVE_DECOR[state.theme].ornament : "✦ ✦ ✦";
+      }
+
+      // "" = normal spacing
+      const SPACING = {
+        gapItems: { small: 7, large: 20 },
+        gapCategories: { small: 15, large: 36 },
+        gapHeader: { small: 14, large: 44 }
+      };
+
+      function spacingPx(key, normal) {
+        return `${SPACING[key][state[key]] || normal}px`;
+      }
+
+      function effectiveLeaderStyle() {
+        return state.leaderStyle || (state.theme === "modern-bistro" ? "none" : "dotted");
+      }
+
+      function sanitizeState(raw) {
+        const fallback = createDefaultState();
+        if (!raw || typeof raw !== "object") return fallback;
+
+        const validThemes = ["fine-dining", "modern-bistro", "rustic-osteria", "evening-lounge", "mediterranean", "botanical-garden", "pastry-shop", "wine-bar", "christmas", "new-years-eve", "valentines-day", "easter", "halloween", "carnival"];
+        const theme = validThemes.includes(raw.theme) ? raw.theme : fallback.theme;
+        const validFrames = ["none", ...Object.keys(FRAME_STYLES)];
+        const defaultFrameByTheme = theme === "modern-bistro" ? "none" : theme === "rustic-osteria" ? "double" : "single";
+        const frameStyle = validFrames.includes(raw.frameStyle) ? raw.frameStyle : defaultFrameByTheme;
+
+        const categories = Array.isArray(raw.categories)
+          ? raw.categories.map((cat, cIdx) => ({
+              id: typeof cat.id === "string" && cat.id ? cat.id : generateId(`cat-${cIdx}`),
+              name: typeof cat.name === "string" ? cat.name : "New Category",
+              columns: cat.columns === 2 ? 2 : 1,
+              align: ["left", "center", "right"].includes(cat.align) ? cat.align : undefined,
+              items: Array.isArray(cat.items)
+                ? cat.items.map((item, iIdx) => ({
+                    id: typeof item.id === "string" && item.id ? item.id : generateId(`dish-${iIdx}`),
+                    name: typeof item.name === "string" ? item.name : "Unnamed dish",
+                    price: Number.isFinite(Number(item.price)) ? Math.max(0, Number(item.price)) : 0,
+                    price2: item.price2 != null && Number.isFinite(Number(item.price2)) ? Math.max(0, Number(item.price2)) : undefined,
+                    description: typeof item.description === "string" ? item.description : "",
+                    tags: Array.isArray(item.tags)
+                      ? item.tags
+                          .map(t => (typeof t === "string" ? t.trim() : ""))
+                          .filter(Boolean)
+                      : [],
+                    allergens: sanitizeAllergens(item.allergens)
+                  }))
+                : []
+            }))
+          : fallback.categories;
+
+        return {
+          restaurantName: typeof raw.restaurantName === "string" ? raw.restaurantName : fallback.restaurantName,
+          subtitle: typeof raw.subtitle === "string" ? raw.subtitle : fallback.subtitle,
+          currency: ["€", "$", "£", "CHF", ""].includes(raw.currency) ? raw.currency : "€",
+          footerNote: typeof raw.footerNote === "string" ? raw.footerNote : fallback.footerNote,
+          theme,
+          frameStyle,
+          leaderStyle: ["none", "dotted", "dashed", "solid"].includes(raw.leaderStyle) ? raw.leaderStyle : "",
+          gapItems: ["small", "large"].includes(raw.gapItems) ? raw.gapItems : "",
+          gapCategories: ["small", "large"].includes(raw.gapCategories) ? raw.gapCategories : "",
+          gapHeader: ["small", "large"].includes(raw.gapHeader) ? raw.gapHeader : "",
+          showTags: raw.showTags !== false,
+          showAllergenLegend: raw.showAllergenLegend === true,
+          custom: sanitizeCustom(raw.custom),
+          logo: /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(raw.logo) ? raw.logo : "",
+          logoName: typeof raw.logoName === "string" ? raw.logoName : "",
+          showHeader: raw.showHeader !== false,
+          pageFormat: raw.pageFormat === "A5" ? "A5" : "A4",
+          categories
+        };
+      }
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return createDefaultState();
+          return sanitizeState(JSON.parse(saved));
+        } catch (err) {
+          console.warn("Unable to read localStorage, loading default data:", err);
+          return createDefaultState();
+        }
+      }
+
+      function persistState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn("Saving to localStorage failed:", err);
+        }
+      }
+
+      // By how much the content, at 100%, exceeds the sheet (0 if it fits)
+      let sheetExcess = 0;
+
+      // Returns false if the change does not fit in the sheet and is therefore reverted
+      function commitState(options = { renderEditor: false }) {
+        const previousExcess = sheetExcess;
+        renderPreview();
+        if (sheetExcess > 1 && sheetExcess > previousExcess + 0.5 && JSON.stringify(state) !== history.current) {
+          rejectChange();
+          return false;
+        }
+        recordHistory();
+        persistState();
+        if (options.renderEditor) {
+          renderCategoriesEditor();
+        }
+        return true;
+      }
+
+      function rejectChange() {
+        state = JSON.parse(history.current);
+        renderPreview();
+        syncEditorControls({ categories: false });
+        // While a dish form is open the list is not redrawn, so the typed text is not lost
+        if (document.querySelector("form.dish-form-box")) {
+          document.querySelectorAll('input[data-action="rename-category"]').forEach(input => {
+            const cat = state.categories.find(c => c.id === input.dataset.catId);
+            if (cat) input.value = cat.name;
+          });
+        } else {
+          renderCategoriesEditor();
+        }
+        showToast("Sheet full: change not applied");
+      }
+
+      function recordHistory() {
+        const snapshot = JSON.stringify(state);
+        if (snapshot === history.current) return;
+        const field = document.activeElement;
+        const now = Date.now();
+        // Continuous typing in the same field counts as a single step
+        const sameTyping = field && field.matches('input[type="text"]')
+          && field === history.lastField && now - history.lastTime < 1000;
+        if (!sameTyping) {
+          history.undo.push(history.current);
+          if (history.undo.length > 100) history.undo.shift();
+        }
+        history.redo = [];
+        history.current = snapshot;
+        history.lastField = field;
+        history.lastTime = now;
+        updateHistoryButtons();
+      }
+
+      function updateHistoryButtons() {
+        document.getElementById("btnUndo").disabled = history.undo.length === 0;
+        document.getElementById("btnRedo").disabled = history.redo.length === 0;
+      }
+
+      function stepHistory(from, to) {
+        if (from.length === 0) return;
+        to.push(history.current);
+        history.current = from.pop();
+        history.lastField = null;
+        state = JSON.parse(history.current);
+        editorUI.editingDish = null;
+        editorUI.editingCategory = null;
+        persistState();
+        renderPreview();
+        syncEditorControls();
+        updateHistoryButtons();
+      }
+
+      function applyCustomStyle(sheet) {
+        const custom = state.custom || {};
+        const set = (cssVar, value) => value ? sheet.style.setProperty(cssVar, value) : sheet.style.removeProperty(cssVar);
+        Object.keys(CUSTOM_COLORS).forEach(key => {
+          set(key === "bg" || key === "border" ? `--menu-${key}` : `--c-${key}`, custom[key]);
+        });
+        Object.keys(CUSTOM_FONT_FIELDS).forEach(key => {
+          const font = FONT_OPTIONS[custom[fontKey(key)]];
+          set(`--f-${key}`, font && font[1]);
+        });
+        // Tags have a dedicated color, with the background in the same tint
+        set("--menu-badge-bg", custom.tags && `color-mix(in srgb, ${custom.tags} 12%, var(--menu-bg))`);
+        set("--menu-badge-text", custom.tags);
+      }
+
+      function closePalettes() {
+        document.querySelectorAll(".color-palette").forEach(el => { el.hidden = true; });
+        document.querySelectorAll(".color-field-btn").forEach(el => el.setAttribute("aria-expanded", "false"));
+      }
+
+      // Popup below the selector (or above it, if there is no room below)
+      function placePalette() {
+        const palette = document.querySelector(".color-palette:not([hidden])");
+        if (!palette) return;
+        const rect = document.getElementById(`color-${palette.dataset.key}`).getBoundingClientRect();
+        palette.style.width = `${rect.width}px`;
+        const below = rect.bottom + 4;
+        palette.style.top = `${below + palette.offsetHeight <= window.innerHeight ? below : Math.max(4, rect.top - palette.offsetHeight - 4)}px`;
+        palette.style.left = `${Math.max(4, Math.min(rect.left, window.innerWidth - palette.offsetWidth - 4))}px`;
+      }
+
+      function buildStyleControls() {
+        const colorGrid = document.getElementById("colorGrid");
+        const fontGrid = document.getElementById("fontGrid");
+        Object.entries(CUSTOM_COLORS).forEach(([key, label]) => {
+          const field = document.createElement("div");
+          field.innerHTML = `<label for="color-${key}">${label}</label>
+            <button type="button" class="color-field-btn" id="color-${key}" aria-expanded="false"><span class="color-chip"></span></button>`;
+          const palette = document.createElement("div");
+          palette.className = "color-palette";
+          palette.dataset.key = key;
+          palette.hidden = true;
+          ["", ...COLOR_PALETTE].forEach(color => {
+            const swatch = document.createElement("button");
+            swatch.type = "button";
+            swatch.dataset.color = color;
+            if (color) {
+              swatch.style.background = color;
+              swatch.setAttribute("aria-label", `${label}: ${color}`);
+            } else {
+              swatch.className = "palette-default";
+              swatch.textContent = "Theme default";
+            }
+            swatch.addEventListener("click", () => {
+              closePalettes();
+              setCustom(key, color);
+            });
+            palette.appendChild(swatch);
+          });
+          const trigger = field.querySelector("button");
+          trigger.addEventListener("click", () => {
+            const open = palette.hidden;
+            closePalettes();
+            if (!open) return;
+            palette.hidden = false;
+            trigger.setAttribute("aria-expanded", "true");
+            placePalette();
+          });
+          colorGrid.appendChild(field);
+          document.body.appendChild(palette);
+        });
+        document.addEventListener("pointerdown", e => {
+          if (!e.target.closest(".color-palette, .color-field-btn")) closePalettes();
+        });
+        document.addEventListener("keydown", e => {
+          if (e.key === "Escape") closePalettes();
+        });
+        document.addEventListener("scroll", placePalette, true);
+        window.addEventListener("resize", placePalette);
+        Object.entries(CUSTOM_FONT_FIELDS).forEach(([key, label]) => {
+          const field = document.createElement("div");
+          field.innerHTML = `<label for="${fontKey(key)}">${label}</label><select id="${fontKey(key)}" data-custom="${fontKey(key)}"></select>`;
+          const select = field.querySelector("select");
+          select.style.width = "100%";
+          select.add(new Option("Theme default", ""));
+          Object.entries(FONT_OPTIONS).forEach(([value, [name]]) => select.add(new Option(name, value)));
+          fontGrid.appendChild(field);
+        });
+      }
+
+      function syncStyleControls() {
+        if (!document.getElementById("color-bg")) return;
+        const computed = getComputedStyle(document.getElementById("menuSheet"));
+        const custom = state.custom || {};
+        Object.keys(CUSTOM_COLORS).forEach(key => {
+          const value = custom[key] || computed.getPropertyValue(themeColorVar(key)).trim();
+          document.querySelector(`#color-${key} .color-chip`).style.background = value;
+          document.querySelectorAll(`.color-palette[data-key="${key}"] button`).forEach(btn => {
+            btn.setAttribute("aria-pressed", String(btn.dataset.color === (custom[key] || "")));
+          });
+        });
+        Object.keys(CUSTOM_FONT_FIELDS).map(fontKey).forEach(key => {
+          document.getElementById(key).value = custom[key] || "";
+        });
+      }
+
+      /* ========================================================================
+         4. FORMATTING UTILITIES & NOTIFICATIONS
+         ======================================================================== */
+      function formatPrice(amount, currency) {
+        const formatted = Number(amount || 0).toLocaleString("en-GB", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        if (!currency) return formatted;
+        return currency === "CHF" ? `CHF ${formatted}` : `${currency} ${formatted}`;
+      }
+
+      function formatDishPrices(item, currency) {
+        const first = formatPrice(item.price, currency);
+        return item.price2 === undefined ? first : `${first} / ${formatPrice(item.price2, currency)}`;
+      }
+
+      let toastTimer = null;
+      function showToast(message) {
+        const toast = document.getElementById("toastBanner");
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove("visible");
+        }, 2800);
+      }
+
+      function createSvgIcon(paths, size = 14) {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("width", String(size));
+        svg.setAttribute("height", String(size));
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
+        paths.forEach(d => {
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", d);
+          svg.appendChild(path);
+        });
+        return svg;
+      }
+
+      /* ========================================================================
+         5. LIVE PREVIEW RENDERING (ANTI-XSS WITH DOM API & textContent)
+         ======================================================================== */
+      function renderPreview() {
+        const sheet = document.getElementById("menuSheet");
+        const previewName = document.getElementById("previewName");
+        const previewSubtitle = document.getElementById("previewSubtitle");
+        const previewContent = document.getElementById("previewContent");
+        const previewFooter = document.getElementById("previewFooter");
+        const previewFooterNote = document.getElementById("previewFooterNote");
+
+        sheet.dataset.theme = state.theme;
+        sheet.dataset.frame = state.frameStyle;
+        if (!document.getElementById("frameStyleRules")) {
+          const style = document.createElement("style");
+          style.id = "frameStyleRules";
+          style.textContent = Object.keys(FRAME_STYLES)
+            .map(key => frameCss(key, `.menu-sheet[data-frame="${key}"]`, "var(--menu-border)")).join("");
+          document.head.appendChild(style);
+        }
+        sheet.querySelector(".menu-ornament").textContent = ornamentText();
+        if (!document.getElementById("festiveStyle")) {
+          const style = document.createElement("style");
+          style.id = "festiveStyle";
+          style.textContent = Object.keys(FESTIVE_DECOR).map(theme => {
+            const selector = `.menu-sheet[data-theme="${theme}"]`;
+            return festiveCss(theme, selector, `${selector} .menu-category-title`, "var(--c-accent, var(--menu-accent))");
+          }).join("");
+          document.head.appendChild(style);
+        }
+        sheet.dataset.leader = effectiveLeaderStyle();
+        Object.keys(SPACING).forEach(key => {
+          sheet.style.setProperty(`--${key}`, spacingPx(key, { gapItems: 13, gapCategories: 26, gapHeader: 28 }[key]));
+          document.querySelectorAll(`[data-spacing="${key}"] .segment-btn`).forEach(btn => {
+            btn.setAttribute("aria-pressed", String(btn.dataset.value === (state[key] || "")));
+          });
+        });
+        document.getElementById("leaderSelector").value = sheet.dataset.leader;
+        applyCustomStyle(sheet);
+        syncStyleControls();
+
+        previewName.textContent = state.restaurantName.trim() || "Restaurant Name";
+        previewSubtitle.textContent = state.subtitle.trim();
+        previewSubtitle.style.display = state.subtitle.trim() ? "block" : "none";
+
+        document.querySelector("#menuSheet .menu-header").style.display = state.showHeader === false ? "none" : "";
+        const previewLogo = document.getElementById("previewLogo");
+        previewLogo.hidden = !state.logo;
+        if (!state.logo) {
+          previewLogo.removeAttribute("src");
+        } else if (previewLogo.getAttribute("src") !== state.logo) {
+          previewLogo.onload = fitSheetToPage; // the height is only known once the image has loaded
+          previewLogo.src = state.logo;
+        }
+
+        // Clear the content container
+        previewContent.replaceChildren();
+
+        if (state.categories.length === 0) {
+          const emptyMsg = document.createElement("p");
+          emptyMsg.style.textAlign = "center";
+          emptyMsg.style.color = "var(--menu-text-muted)";
+          emptyMsg.style.fontStyle = "italic";
+          emptyMsg.style.padding = "40px 0";
+          emptyMsg.textContent = "No categories added. Use the “Dishes” tab in the editor to build your menu.";
+          previewContent.appendChild(emptyMsg);
+        } else {
+          state.categories.forEach(category => {
+            const catSection = document.createElement("section");
+            catSection.className = "menu-category";
+            catSection.dataset.columns = String(category.columns === 2 ? 2 : 1);
+
+            const catTitle = document.createElement("h2");
+            catTitle.className = "menu-category-title";
+            catTitle.dataset.catId = category.id;
+            catTitle.style.textAlign = category.align || "";
+            catTitle.textContent = category.name.trim() || "Category";
+            catSection.appendChild(catTitle);
+
+            const itemsList = document.createElement("div");
+            itemsList.className = "menu-items-list";
+
+            category.items.forEach(item => {
+              const article = document.createElement("article");
+              article.className = "menu-item";
+              article.dataset.catId = category.id;
+              article.dataset.dishId = item.id;
+
+              const itemHeader = document.createElement("div");
+              itemHeader.className = "menu-item-header";
+
+              const itemName = document.createElement("span");
+              itemName.className = "menu-item-name";
+              itemName.textContent = item.name.trim() || "Dish";
+              if (item.allergens && item.allergens.length > 0) {
+                const codes = document.createElement("sup");
+                codes.className = "menu-item-allergens";
+                codes.textContent = ` ${item.allergens.join(", ")}`;
+                codes.title = "Allergens";
+                itemName.appendChild(codes);
+              }
+
+              const leader = document.createElement("span");
+              leader.className = "menu-item-leader";
+              leader.setAttribute("aria-hidden", "true");
+
+              const itemPrice = document.createElement("span");
+              itemPrice.className = "menu-item-price";
+              itemPrice.textContent = formatDishPrices(item, state.currency);
+
+              itemHeader.append(itemName, leader, itemPrice);
+              article.appendChild(itemHeader);
+
+              if (item.description && item.description.trim()) {
+                const desc = document.createElement("p");
+                desc.className = "menu-item-desc";
+                desc.textContent = item.description.trim();
+                article.appendChild(desc);
+              }
+
+              if (state.showTags !== false && Array.isArray(item.tags) && item.tags.length > 0) {
+                const tagsWrap = document.createElement("div");
+                tagsWrap.className = "menu-item-tags";
+                item.tags.forEach(tagText => {
+                  const label = String(tagText || "").trim();
+                  if (!label) return;
+                  const badge = document.createElement("span");
+                  badge.className = "menu-tag";
+                  badge.textContent = label;
+                  tagsWrap.appendChild(badge);
+                });
+                article.appendChild(tagsWrap);
+              }
+
+              itemsList.appendChild(article);
+            });
+
+            catSection.appendChild(itemsList);
+            previewContent.appendChild(catSection);
+          });
+        }
+
+        const hasFooterNote = Boolean(state.footerNote.trim());
+        previewFooterNote.textContent = state.footerNote.trim();
+        const legend = allergenLegendText();
+        const previewLegend = document.getElementById("previewAllergenLegend");
+        previewLegend.textContent = legend;
+        previewLegend.hidden = !legend;
+        previewFooter.style.display = hasFooterNote || legend ? "block" : "none";
+        updateLegendButton();
+
+        fitSheetToPage();
+      }
+
+      function updateLegendButton() {
+        const btn = document.getElementById("btnAllergenLegend");
+        const active = Boolean(state.showAllergenLegend);
+        btn.textContent = active ? "Remove allergen legend" : "Generate allergen legend";
+        btn.setAttribute("aria-pressed", String(active));
+      }
+
+      // A5 has the same proportions as A4: same layout, scaled down
+      function pageScale() {
+        return state.pageFormat === "A5" ? 148 / 210 : 1;
+      }
+
+      function applyPageFormat() {
+        const isA5 = state.pageFormat === "A5";
+        const format = isA5 ? "A5" : "A4";
+        const size = isA5 ? "148 × 210 mm" : "210 × 297 mm";
+        let style = document.getElementById("pageFormatStyle");
+        if (!style) {
+          style = document.createElement("style");
+          style.id = "pageFormatStyle";
+          document.head.appendChild(style);
+        }
+        style.textContent = isA5
+          ? `@media print { @page { size: A5 portrait; margin: 0; } .menu-sheet { zoom: ${pageScale()} !important; } }`
+          : "";
+        document.getElementById("previewFormatLabel").textContent = `Live Preview ${format} Format (${size})`;
+        document.getElementById("printCardTitle").textContent = `Print or Save as PDF (${format})`;
+        document.getElementById("printCardDesc").textContent = `Generates the print-ready document on ${format} paper without any editor elements. In the print dialog, choose "Save as PDF".`;
+      }
+
+      // Shrinks the content just enough to fit on one A4 sheet
+      function fitSheetToPage() {
+        const sheet = document.getElementById("menuSheet");
+        const pageHeight = 296 * 96 / 25.4;
+        let scale = 1;
+        sheet.classList.add("is-measuring");
+        sheet.style.setProperty("--print-fit", scale);
+        while (sheet.getBoundingClientRect().height > pageHeight && scale > 0.3) {
+          scale -= 0.01;
+          sheet.style.setProperty("--print-fit", scale.toFixed(2));
+        }
+        sheet.style.setProperty("--print-fit", 1);
+        sheetExcess = Math.max(0, sheet.getBoundingClientRect().height - pageHeight);
+        sheet.style.setProperty("--print-fit", scale.toFixed(2));
+        sheet.classList.remove("is-measuring");
+        applyPageFormat();
+        scalePreview();
+      }
+
+      // Shrinks the whole sheet if the preview panel is narrower than an A4
+      function scalePreview() {
+        const sheet = document.getElementById("menuSheet");
+        const stage = sheet.closest(".preview-stage");
+        const style = getComputedStyle(stage);
+        const available = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        const sheetWidth = 210 * 96 / 25.4;
+        sheet.style.setProperty("--preview-scale", Math.min(1, available / (sheetWidth * pageScale())) * pageScale() * viewZoom);
+      }
+
+      // Visual-only preview zoom: it is not saved and does not affect print or export
+      let viewZoom = 1;
+      function setViewZoom(value) {
+        // Zooming keeps the horizontal center of the view centered
+        const stage = document.querySelector(".preview-stage");
+        const centerRatio = (stage.scrollLeft + stage.clientWidth / 2) / stage.scrollWidth;
+        viewZoom = Math.min(3, Math.max(1, value));
+        document.getElementById("btnZoomReset").textContent = `${Math.round(viewZoom * 100)}%`;
+        document.getElementById("btnZoomOut").disabled = viewZoom <= 1;
+        document.getElementById("btnZoomIn").disabled = viewZoom >= 3;
+        document.querySelector(".preview-stage").classList.toggle("is-zoomed", viewZoom > 1);
+        scalePreview();
+        stage.scrollLeft = centerRatio * stage.scrollWidth - stage.clientWidth / 2;
+      }
+
+      /* ========================================================================
+         6. CATEGORIES & DISHES EDITOR RENDERING (CRUD + REORDERING)
+         ======================================================================== */
+      function renderCategoriesEditor() {
+        const container = document.getElementById("categoriesEditorContainer");
+        container.replaceChildren();
+
+        if (state.categories.length === 0) {
+          const emptyCard = document.createElement("div");
+          emptyCard.className = "export-card";
+          emptyCard.style.textAlign = "center";
+          const p = document.createElement("p");
+          p.textContent = "No categories yet. Click “New Category” to get started.";
+          emptyCard.appendChild(p);
+          container.appendChild(emptyCard);
+          return;
+        }
+
+        state.categories.forEach((cat, catIndex) => {
+          const card = document.createElement("div");
+          card.className = "category-editor-card";
+          card.dataset.catId = cat.id;
+
+          const isEditingCat = editorUI.editingCategory === cat.id;
+
+          // Category header
+          const header = document.createElement("div");
+          header.className = "category-editor-header";
+
+          const titleInput = document.createElement("input");
+          titleInput.type = "text";
+          titleInput.className = "category-title-input";
+          titleInput.value = cat.name;
+          titleInput.placeholder = "Category name (e.g. Starters)";
+          titleInput.setAttribute("aria-label", `Category name ${catIndex + 1}`);
+          titleInput.dataset.action = "rename-category";
+          titleInput.dataset.catId = cat.id;
+
+          const btnEditCat = document.createElement("button");
+          btnEditCat.type = "button";
+          btnEditCat.className = isEditingCat ? "btn btn-primary btn-icon" : "btn btn-icon";
+          btnEditCat.title = "Edit category";
+          btnEditCat.setAttribute("aria-label", `Edit category ${cat.name}`);
+          btnEditCat.setAttribute("aria-pressed", String(isEditingCat));
+          btnEditCat.dataset.action = "edit-category";
+          btnEditCat.dataset.catId = cat.id;
+          btnEditCat.appendChild(createSvgIcon(["M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7", "M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"], 14));
+
+          const btnUp = document.createElement("button");
+          btnUp.type = "button";
+          btnUp.className = "btn btn-icon";
+          btnUp.title = "Move category up";
+          btnUp.setAttribute("aria-label", "Move category up");
+          btnUp.disabled = catIndex === 0;
+          btnUp.dataset.action = "move-cat-up";
+          btnUp.dataset.catId = cat.id;
+          btnUp.appendChild(createSvgIcon(["M18 15l-6-6-6 6"], 14));
+
+          const btnDown = document.createElement("button");
+          btnDown.type = "button";
+          btnDown.className = "btn btn-icon";
+          btnDown.title = "Move category down";
+          btnDown.setAttribute("aria-label", "Move category down");
+          btnDown.disabled = catIndex === state.categories.length - 1;
+          btnDown.dataset.action = "move-cat-down";
+          btnDown.dataset.catId = cat.id;
+          btnDown.appendChild(createSvgIcon(["M6 9l6 6 6-6"], 14));
+
+          const btnDelCat = document.createElement("button");
+          btnDelCat.type = "button";
+          btnDelCat.className = "btn btn-danger btn-icon";
+          btnDelCat.title = "Delete category";
+          btnDelCat.setAttribute("aria-label", "Delete category");
+          btnDelCat.dataset.action = "delete-category";
+          btnDelCat.dataset.catId = cat.id;
+          btnDelCat.appendChild(createSvgIcon(["M3 6h18", "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"], 14));
+
+          const isEditingDishHere = editorUI.editingDish && editorUI.editingDish.catId === cat.id;
+          if (isEditingCat || isEditingDishHere) editorUI.collapsed.delete(cat.id);
+          const isCollapsed = editorUI.collapsed.has(cat.id);
+
+          const btnToggle = document.createElement("button");
+          btnToggle.type = "button";
+          btnToggle.className = "btn btn-icon";
+          btnToggle.title = isCollapsed ? "Expand category" : "Collapse category";
+          btnToggle.setAttribute("aria-label", `${btnToggle.title} ${cat.name}`);
+          btnToggle.setAttribute("aria-expanded", String(!isCollapsed));
+          btnToggle.appendChild(createSvgIcon(isCollapsed ? ["M12 5v14", "M5 12h14"] : ["M5 12h14"], 14));
+          btnToggle.addEventListener("click", () => {
+            if (isCollapsed) {
+              editorUI.collapsed.delete(cat.id);
+            } else {
+              editorUI.collapsed.add(cat.id);
+              if (isEditingCat) editorUI.editingCategory = null;
+              if (isEditingDishHere) editorUI.editingDish = null;
+            }
+            renderCategoriesEditor();
+          });
+
+          header.append(btnToggle, titleInput, btnEditCat, btnUp, btnDown, btnDelCat);
+          card.appendChild(header);
+
+          // Dishes list within the category
+          const listWrap = document.createElement("div");
+          listWrap.className = "item-list-editor";
+
+          if (isEditingCat) {
+            listWrap.appendChild(buildCategoryForm(cat));
+          }
+
+          cat.items.forEach((dish, dishIndex) => {
+            const isEditingThis =
+              editorUI.editingDish &&
+              editorUI.editingDish.catId === cat.id &&
+              editorUI.editingDish.dishId === dish.id;
+
+            if (isEditingThis) {
+              listWrap.appendChild(buildDishForm(cat.id, dish));
+              return;
+            }
+
+            const row = document.createElement("div");
+            row.className = "dish-editor-row";
+
+            const info = document.createElement("div");
+            info.className = "dish-editor-info";
+
+            const top = document.createElement("div");
+            top.className = "dish-editor-top";
+
+            const nameSpan = document.createElement("span");
+            nameSpan.className = "dish-editor-name";
+            nameSpan.textContent = dish.name;
+
+            const priceSpan = document.createElement("span");
+            priceSpan.className = "dish-editor-price";
+            priceSpan.textContent = formatDishPrices(dish, state.currency);
+
+            top.append(nameSpan, priceSpan);
+            info.appendChild(top);
+
+            if (dish.description) {
+              const descDiv = document.createElement("div");
+              descDiv.className = "dish-editor-desc";
+              descDiv.textContent = dish.description;
+              info.appendChild(descDiv);
+            }
+
+            if (dish.tags && dish.tags.length > 0) {
+              const tagRow = document.createElement("div");
+              tagRow.className = "dish-editor-tags";
+              dish.tags.forEach(tagText => {
+                const label = String(tagText || "").trim();
+                if (!label) return;
+                const badge = document.createElement("span");
+                badge.className = "mini-tag";
+                badge.textContent = label;
+                tagRow.appendChild(badge);
+              });
+              info.appendChild(tagRow);
+            }
+
+            // Dish action buttons
+            const actions = document.createElement("div");
+            actions.className = "dish-editor-actions";
+
+            const btnEdit = document.createElement("button");
+            btnEdit.type = "button";
+            btnEdit.className = "btn btn-icon";
+            btnEdit.title = "Edit dish";
+            btnEdit.setAttribute("aria-label", `Edit ${dish.name}`);
+            btnEdit.dataset.action = "edit-dish";
+            btnEdit.dataset.catId = cat.id;
+            btnEdit.dataset.dishId = dish.id;
+            btnEdit.appendChild(createSvgIcon(["M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7", "M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"], 14));
+
+            const btnDel = document.createElement("button");
+            btnDel.type = "button";
+            btnDel.className = "btn btn-danger btn-icon";
+            btnDel.title = "Delete dish";
+            btnDel.setAttribute("aria-label", `Delete ${dish.name}`);
+            btnDel.dataset.action = "delete-dish";
+            btnDel.dataset.catId = cat.id;
+            btnDel.dataset.dishId = dish.id;
+            btnDel.appendChild(createSvgIcon(["M18 6L6 18", "M6 6l12 12"], 14));
+
+            const btnDishUp = document.createElement("button");
+            btnDishUp.type = "button";
+            btnDishUp.className = "btn btn-icon";
+            btnDishUp.title = "Move dish up";
+            btnDishUp.setAttribute("aria-label", "Move dish up");
+            btnDishUp.disabled = dishIndex === 0;
+            btnDishUp.dataset.action = "move-dish-up";
+            btnDishUp.dataset.catId = cat.id;
+            btnDishUp.dataset.dishId = dish.id;
+            btnDishUp.appendChild(createSvgIcon(["M18 15l-6-6-6 6"], 14));
+
+            const btnDishDown = document.createElement("button");
+            btnDishDown.type = "button";
+            btnDishDown.className = "btn btn-icon";
+            btnDishDown.title = "Move dish down";
+            btnDishDown.setAttribute("aria-label", "Move dish down");
+            btnDishDown.disabled = dishIndex === cat.items.length - 1;
+            btnDishDown.dataset.action = "move-dish-down";
+            btnDishDown.dataset.catId = cat.id;
+            btnDishDown.dataset.dishId = dish.id;
+            btnDishDown.appendChild(createSvgIcon(["M6 9l6 6 6-6"], 14));
+
+            actions.append(btnEdit, btnDel, btnDishUp, btnDishDown);
+
+            row.append(info, actions);
+            listWrap.appendChild(row);
+          });
+
+          // New dish form, if active on this category
+          const isAddingNew =
+            editorUI.editingDish &&
+            editorUI.editingDish.catId === cat.id &&
+            editorUI.editingDish.dishId === null;
+
+          if (isAddingNew) {
+            listWrap.appendChild(buildDishForm(cat.id, null));
+          } else {
+            const addDishBtn = document.createElement("button");
+            addDishBtn.type = "button";
+            addDishBtn.className = "btn btn-sm btn-block";
+            addDishBtn.style.borderStyle = "dashed";
+            addDishBtn.dataset.action = "open-add-dish";
+            addDishBtn.dataset.catId = cat.id;
+            addDishBtn.append(
+              createSvgIcon(["M12 5v14", "M5 12h14"], 13),
+              document.createTextNode(" Add Dish")
+            );
+            listWrap.appendChild(addDishBtn);
+          }
+
+          if (isCollapsed) listWrap.style.display = "none";
+          card.appendChild(listWrap);
+          container.appendChild(card);
+        });
+      }
+
+      function buildCategoryForm(cat) {
+        const box = document.createElement("form");
+        box.className = "dish-form-box";
+        box.dataset.action = "save-category-form";
+        box.dataset.catId = cat.id;
+
+        const heading = document.createElement("h4");
+        heading.textContent = "Edit Category";
+        box.appendChild(heading);
+
+        const nameGroup = document.createElement("div");
+        nameGroup.style.marginBottom = "10px";
+        const nameLabel = document.createElement("label");
+        nameLabel.textContent = "Category name *";
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.name = "catName";
+        nameInput.required = true;
+        nameInput.placeholder = "E.g. Starters";
+        nameInput.value = cat.name;
+        nameGroup.append(nameLabel, nameInput);
+        box.appendChild(nameGroup);
+
+        const colGroup = document.createElement("div");
+        colGroup.style.marginBottom = "12px";
+        const colLabel = document.createElement("label");
+        colLabel.textContent = "Layout";
+
+        const segControl = document.createElement("div");
+        segControl.className = "segmented-control";
+        segControl.setAttribute("role", "group");
+        segControl.setAttribute("aria-label", "Category column layout");
+
+        const currentCols = cat.columns === 2 ? 2 : 1;
+
+        const hiddenCols = document.createElement("input");
+        hiddenCols.type = "hidden";
+        hiddenCols.name = "catColumns";
+        hiddenCols.value = String(currentCols);
+
+        const btn1Col = document.createElement("button");
+        btn1Col.type = "button";
+        btn1Col.className = "segment-btn";
+        btn1Col.dataset.catColValue = "1";
+        btn1Col.setAttribute("aria-pressed", String(currentCols === 1));
+        btn1Col.textContent = "1 Column";
+
+        const btn2Col = document.createElement("button");
+        btn2Col.type = "button";
+        btn2Col.className = "segment-btn";
+        btn2Col.dataset.catColValue = "2";
+        btn2Col.setAttribute("aria-pressed", String(currentCols === 2));
+        btn2Col.textContent = "2 Columns";
+
+        segControl.append(btn1Col, btn2Col);
+        colGroup.append(colLabel, segControl, hiddenCols);
+        box.appendChild(colGroup);
+
+        const alignGroup = document.createElement("div");
+        alignGroup.style.marginBottom = "12px";
+        const alignLabel = document.createElement("label");
+        alignLabel.textContent = "Title position";
+
+        const alignControl = document.createElement("div");
+        alignControl.className = "segmented-control";
+        alignControl.style.gridTemplateColumns = "repeat(3, 1fr)";
+        alignControl.setAttribute("role", "group");
+        alignControl.setAttribute("aria-label", "Category title position");
+
+        // Without an explicit choice, the theme alignment applies
+        const themeAlign = getComputedStyle(document.getElementById("menuSheet")).getPropertyValue("--menu-cat-align").trim();
+        const currentAlign = cat.align || themeAlign;
+
+        const hiddenAlign = document.createElement("input");
+        hiddenAlign.type = "hidden";
+        hiddenAlign.name = "catAlign";
+        hiddenAlign.value = cat.align || "";
+
+        [["left", "Left"], ["center", "Center"], ["right", "Right"]].forEach(([value, text]) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "segment-btn";
+          btn.dataset.catAlignValue = value;
+          btn.setAttribute("aria-pressed", String(currentAlign === value));
+          btn.textContent = text;
+          btn.addEventListener("click", () => {
+            hiddenAlign.value = value;
+            alignControl.querySelectorAll(".segment-btn").forEach(b => {
+              b.setAttribute("aria-pressed", String(b === btn));
+            });
+          });
+          alignControl.appendChild(btn);
+        });
+
+        alignGroup.append(alignLabel, alignControl, hiddenAlign);
+        box.appendChild(alignGroup);
+
+        const btnBar = document.createElement("div");
+        btnBar.style.display = "flex";
+        btnBar.style.gap = "8px";
+
+        const btnSave = document.createElement("button");
+        btnSave.type = "submit";
+        btnSave.className = "btn btn-primary btn-sm";
+        btnSave.style.flex = "1";
+        btnSave.textContent = "Save changes";
+
+        const btnCancel = document.createElement("button");
+        btnCancel.type = "button";
+        btnCancel.className = "btn btn-sm";
+        btnCancel.dataset.action = "cancel-category-form";
+        btnCancel.dataset.catId = cat.id;
+        btnCancel.textContent = "Cancel";
+
+        btnBar.append(btnSave, btnCancel);
+        box.appendChild(btnBar);
+
+        return box;
+      }
+
+      function buildDishForm(catId, existingDish) {
+        const box = document.createElement("form");
+        box.className = "dish-form-box";
+        box.dataset.action = "save-dish-form";
+        box.dataset.catId = catId;
+        if (existingDish) {
+          box.dataset.dishId = existingDish.id;
+        }
+
+        const heading = document.createElement("h4");
+        heading.textContent = existingDish ? "Edit Dish" : "New Dish";
+        box.appendChild(heading);
+
+        const row = document.createElement("div");
+        row.className = "form-row";
+        row.style.marginBottom = "10px";
+
+        const nameGroup = document.createElement("div");
+        const nameLabel = document.createElement("label");
+        nameLabel.textContent = "Name *";
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.name = "dishName";
+        nameInput.required = true;
+        nameInput.placeholder = "E.g. Traditional Carbonara";
+        nameInput.value = existingDish ? existingDish.name : "";
+        nameGroup.append(nameLabel, nameInput);
+
+        const priceGroup = document.createElement("div");
+        const priceLabel = document.createElement("label");
+        priceLabel.textContent = state.currency ? `Price (${state.currency}) *` : "Price *";
+        const priceInput = document.createElement("input");
+        priceInput.type = "text";
+        priceInput.name = "dishPrice";
+        priceInput.required = true;
+        priceInput.placeholder = "E.g. 14.00, 18.00";
+        priceInput.value = existingDish
+          ? [existingDish.price, existingDish.price2].filter(p => p !== undefined).map(p => p.toFixed(2)).join(", ")
+          : "";
+        priceInput.addEventListener("input", () => priceInput.setCustomValidity(""));
+        priceGroup.append(priceLabel, priceInput);
+
+        row.append(nameGroup, priceGroup);
+        box.appendChild(row);
+
+        const descGroup = document.createElement("div");
+        descGroup.style.marginBottom = "10px";
+        const descLabel = document.createElement("label");
+        descLabel.textContent = "Description";
+        const descInput = document.createElement("input");
+        descInput.type = "text";
+        descInput.name = "dishDescription";
+        descInput.placeholder = "Main ingredients, allergens or cooking method...";
+        descInput.value = existingDish ? existingDish.description : "";
+        descGroup.append(descLabel, descInput);
+        box.appendChild(descGroup);
+
+        const tagsGroup = document.createElement("div");
+        tagsGroup.style.marginBottom = "12px";
+        const tagsLabel = document.createElement("label");
+        tagsLabel.textContent = "Custom tags";
+        const tagsInput = document.createElement("input");
+        tagsInput.type = "text";
+        tagsInput.name = "dishTags";
+        tagsInput.placeholder = "E.g. Vegetarian, Gluten-Free, New (comma-separated)";
+        tagsInput.value = existingDish && Array.isArray(existingDish.tags)
+          ? existingDish.tags.join(", ")
+          : "";
+
+        tagsGroup.append(tagsLabel, tagsInput);
+        box.appendChild(tagsGroup);
+
+        const allergenGroup = document.createElement("div");
+        allergenGroup.style.marginBottom = "12px";
+        const allergenLabel = document.createElement("label");
+        allergenLabel.textContent = "Allergens";
+        const allergenTrigger = document.createElement("button");
+        allergenTrigger.type = "button";
+        allergenTrigger.className = "btn btn-sm btn-block allergen-trigger";
+        allergenTrigger.setAttribute("aria-expanded", "false");
+        const allergenGrid = document.createElement("div");
+        allergenGrid.className = "tag-checkbox-grid allergen-popover";
+        allergenGrid.hidden = true;
+        allergenGrid.setAttribute("role", "group");
+        allergenGrid.setAttribute("aria-label", "Dish allergens");
+        ALLERGENS.forEach(({ num, name }) => {
+          const pill = document.createElement("label");
+          pill.className = "tag-pill-label allergen-pill";
+          const check = document.createElement("input");
+          check.type = "checkbox";
+          check.name = "dishAllergens";
+          check.value = String(num);
+          check.checked = Boolean(existingDish && existingDish.allergens && existingDish.allergens.includes(num));
+          pill.append(check, document.createTextNode(`${num}. ${name}`));
+          allergenGrid.appendChild(pill);
+        });
+        const updateAllergenTrigger = () => {
+          const nums = [...allergenGrid.querySelectorAll("input:checked")].map(c => c.value);
+          allergenTrigger.textContent = nums.length ? `Allergens: ${nums.join(", ")}` : "No allergens";
+        };
+        const closeAllergens = () => {
+          allergenGrid.hidden = true;
+          allergenTrigger.setAttribute("aria-expanded", "false");
+        };
+        const placeAllergens = () => {
+          const rect = allergenTrigger.getBoundingClientRect();
+          allergenGrid.style.width = `${rect.width}px`;
+          const below = rect.bottom + 4;
+          allergenGrid.style.top = `${below + allergenGrid.offsetHeight <= window.innerHeight ? below : Math.max(4, rect.top - allergenGrid.offsetHeight - 4)}px`;
+          allergenGrid.style.left = `${rect.left}px`;
+        };
+        allergenGrid.addEventListener("change", updateAllergenTrigger);
+        allergenTrigger.addEventListener("click", () => {
+          if (!allergenGrid.hidden) return closeAllergens();
+          allergenGrid.hidden = false;
+          allergenTrigger.setAttribute("aria-expanded", "true");
+          placeAllergens();
+        });
+        const outside = e => {
+          if (!box.isConnected) return document.removeEventListener("pointerdown", outside);
+          if (!e.target.closest(".allergen-popover, .allergen-trigger")) closeAllergens();
+        };
+        document.addEventListener("pointerdown", outside);
+        box.addEventListener("keydown", e => { if (e.key === "Escape" && !allergenGrid.hidden) { e.stopPropagation(); closeAllergens(); } });
+        window.addEventListener("resize", closeAllergens);
+        document.addEventListener("scroll", e => { if (!e.target.closest || !e.target.closest(".allergen-popover")) closeAllergens(); }, true);
+        updateAllergenTrigger();
+        allergenGroup.append(allergenLabel, allergenTrigger, allergenGrid);
+        box.appendChild(allergenGroup);
+
+        const btnBar = document.createElement("div");
+        btnBar.style.display = "flex";
+        btnBar.style.gap = "8px";
+
+        const btnSave = document.createElement("button");
+        btnSave.type = "submit";
+        btnSave.className = "btn btn-primary btn-sm";
+        btnSave.style.flex = "1";
+        btnSave.textContent = existingDish ? "Save changes" : "Add Dish";
+
+        const btnCancel = document.createElement("button");
+        btnCancel.type = "button";
+        btnCancel.className = "btn btn-sm";
+        btnCancel.dataset.action = "cancel-dish-form";
+        btnCancel.dataset.catId = catId;
+        btnCancel.textContent = "Cancel";
+
+        btnBar.append(btnSave, btnCancel);
+        box.appendChild(btnBar);
+
+        return box;
+      }
+
+      /* ========================================================================
+         7. SYNCING EDITOR CONTROLS WITH THE STATE
+         ======================================================================== */
+      function syncEditorControls({ categories = true } = {}) {
+        document.getElementById("inputRestaurantName").value = state.restaurantName;
+        document.getElementById("inputSubtitle").value = state.subtitle;
+        document.getElementById("selectCurrency").value = state.currency;
+        document.getElementById("selectPageFormat").value = state.pageFormat === "A5" ? "A5" : "A4";
+        document.getElementById("inputFooterNote").value = state.footerNote.replace(/\n/g, " | ");
+        document.getElementById("selectShowHeader").value = state.showHeader !== false ? "show" : "hide";
+        updateLogoControls();
+        document.getElementById("selectShowTags").value = state.showTags !== false ? "show" : "hide";
+
+        document.querySelectorAll(".theme-card").forEach(btn => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.theme === state.theme));
+        });
+
+        document.getElementById("frameSelector").value = state.frameStyle;
+
+        if (categories) renderCategoriesEditor();
+      }
+
+      /* ========================================================================
+         8. CLEAN STANDALONE HTML FILE GENERATION (EXPORT)
+         ======================================================================== */
+      function updateLogoControls() {
+        const label = document.getElementById("logoFileName");
+        label.textContent = state.logo ? state.logoName || "Logo uploaded" : "No file chosen";
+        label.title = state.logo ? label.textContent : "";
+        document.getElementById("btnRemoveLogo").hidden = !state.logo;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function generateStandaloneHtml() {
+        const sheet = document.getElementById("menuSheet");
+        const computed = getComputedStyle(sheet);
+
+        const vars = {
+          bg: computed.getPropertyValue("--menu-bg").trim(),
+          text: computed.getPropertyValue("--menu-text").trim(),
+          muted: computed.getPropertyValue("--menu-text-muted").trim(),
+          accent: computed.getPropertyValue("--menu-accent").trim(),
+          border: computed.getPropertyValue("--menu-border").trim(),
+          badgeBg: computed.getPropertyValue("--menu-badge-bg").trim(),
+          badgeText: computed.getPropertyValue("--menu-badge-text").trim(),
+          fontHeading: computed.getPropertyValue("--menu-font-heading").trim(),
+          fontBody: computed.getPropertyValue("--menu-font-body").trim(),
+          headerAlign: computed.getPropertyValue("--menu-header-align").trim(),
+          catAlign: computed.getPropertyValue("--menu-cat-align").trim()
+        };
+
+        const isModern = state.theme === "modern-bistro";
+
+        const custom = state.custom || {};
+        const color = (key, fallback) => custom[key] || fallback;
+        const font = (key, fallback) => FONT_OPTIONS[custom[fontKey(key)]] ? FONT_OPTIONS[custom[fontKey(key)]][1] : fallback;
+        const headingColor = isModern ? vars.text : vars.accent;
+        const accent = color("accent", vars.accent);
+        const descColor = color("desc", vars.muted);
+        const descFont = font("desc", vars.fontBody);
+
+        const categoriesHtml = state.categories.map(cat => {
+          const itemsHtml = cat.items.map(item => {
+            const tagsHtml = state.showTags !== false && item.tags && item.tags.length > 0
+              ? `<div class="tags">${item.tags.map(tagText => String(tagText || "").trim() ? `<span class="tag">${escapeHtml(String(tagText).trim())}</span>` : "").join("")}</div>`
+              : "";
+            const descHtml = item.description && item.description.trim()
+              ? `<p class="desc">${escapeHtml(item.description.trim())}</p>`
+              : "";
+            return `
+              <article class="item">
+                <div class="item-head">
+                  <span class="item-name">${escapeHtml(item.name)}${item.allergens && item.allergens.length ? `<sup class="allergens"> ${item.allergens.join(", ")}</sup>` : ""}</span>
+                  ${effectiveLeaderStyle() === "none" ? "" : '<span class="leader"></span>'}
+                  <span class="item-price">${escapeHtml(formatDishPrices(item, state.currency))}</span>
+                </div>
+                ${descHtml}
+                ${tagsHtml}
+              </article>`;
+          }).join("");
+
+          return `
+            <section class="category" data-columns="${cat.columns === 2 ? 2 : 1}">
+              <h2${cat.align ? ` style="text-align: ${cat.align}"` : ""}>${escapeHtml(cat.name)}</h2>
+              <div class="items">${itemsHtml}</div>
+            </section>`;
+        }).join("");
+
+        const noteHtml = state.footerNote.trim()
+          ? `<p class="note">${escapeHtml(state.footerNote.trim()).replace(/\n/g, "<br>")}</p>`
+          : "";
+        const legend = allergenLegendText();
+        const legendHtml = legend ? `<p class="legend">${escapeHtml(legend)}</p>` : "";
+        const footerHtml = noteHtml || legendHtml ? `<footer>${legendHtml}${noteHtml}</footer>` : "";
+
+        return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(state.restaurantName || "Menu")} — ${escapeHtml("Menu")}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: #e5e7eb;
+      color: ${vars.text};
+      font-family: ${vars.fontBody};
+      -webkit-font-smoothing: antialiased;
+    }
+    .sheet {
+      max-width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: ${vars.bg};
+      padding: 18mm;
+      position: relative;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.12);
+      display: flex;
+      flex-direction: column;
+    }
+    ${frameCss(state.frameStyle, ".sheet", vars.border)}
+    ${FESTIVE_DECOR[state.theme] ? festiveCss(state.theme, ".sheet", ".category h2", accent) : ""}
+    header {
+      text-align: ${vars.headerAlign};
+      margin-bottom: ${spacingPx("gapHeader", 28)};
+      padding-bottom: 16px;
+      border-bottom: ${isModern ? `3px solid ${accent}` : `1px solid ${vars.border}`};
+    }
+    .ornament {
+      color: ${accent};
+      letter-spacing: 0.35em;
+      font-size: 14px;
+      margin-bottom: 8px;
+      display: ${isModern ? "none" : "block"};
+    }
+    h1 {
+      color: ${color("title", vars.text)};
+      font-family: ${font("title", vars.fontHeading)};
+      font-size: ${isModern ? "34px" : "32px"};
+      margin: 0 0 6px 0;
+      text-transform: ${isModern ? "none" : "uppercase"};
+      letter-spacing: ${isModern ? "-0.03em" : "0.04em"};
+    }
+    .logo { max-width: 60%; max-height: 28mm; margin-bottom: 10px; }
+    .subtitle {
+      margin: 0;
+      color: ${color("subtitle", vars.muted)};
+      font-family: ${font("subtitle", vars.fontBody)};
+      font-size: 14.5px;
+      font-style: ${isModern ? "normal" : "italic"};
+    }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: ${spacingPx("gapCategories", 24)} 28px;
+      align-content: start;
+    }
+    .category { break-inside: avoid; }
+    h2 {
+      font-family: ${font("category", vars.fontHeading)};
+      font-size: ${isModern ? "15px" : "18px"};
+      text-transform: uppercase;
+      letter-spacing: ${isModern ? "0.04em" : "0.08em"};
+      color: ${color("category", headingColor)};
+      text-align: ${vars.catAlign};
+      margin: 0 0 14px 0;
+      padding-bottom: 6px;
+      border-bottom: ${isModern ? `2px solid ${vars.text}` : `1px solid ${vars.border}`};
+    }
+    .items { display: flex; flex-direction: column; gap: ${spacingPx("gapItems", 13)}; }
+    .category[data-columns="2"] .items { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; row-gap: ${spacingPx("gapItems", 13)}; align-items: start; }
+    .item { break-inside: avoid; }
+    .item-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 3px; }
+    .item-name { color: ${color("dish", vars.text)}; font-family: ${font("dish", vars.fontHeading)}; font-size: 15px; font-weight: 700; }
+    .leader { flex: 1; border-bottom: 1px ${effectiveLeaderStyle()} ${color("leader", vars.border)}; position: relative; top: -3px; }
+    .item-price { font-family: ${font("price", vars.fontHeading)}; font-size: 14.5px; font-weight: 700; color: ${color("price", headingColor)}; white-space: nowrap; }
+    .desc { margin: 0; font-size: 12.5px; line-height: 1.45; color: ${descColor}; font-family: ${descFont}; }
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+    .tag { font-family: ${font("tags", "sans-serif")}; font-size: 10px; font-weight: 600; padding: 1.5px 6px; border-radius: 3px; background: ${vars.badgeBg}; color: ${vars.badgeText}; border: 1px solid ${vars.border}; }
+    footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid ${vars.border}; text-align: center; font-size: 11px; color: ${color("note", vars.muted)}; font-family: ${font("note", vars.fontBody)}; line-height: 1.5; }
+    .note { margin: 0; }
+    .legend { margin: 0 0 6px; font-size: 10px; }
+    .allergens { font-family: sans-serif; font-size: 9px; font-weight: 600; line-height: 0; color: ${descColor}; }
+    @media screen and (max-width: 640px) {
+      .sheet { padding: 24px 18px; min-height: auto; }
+      .category[data-columns="2"] .items { grid-template-columns: 1fr; }
+    }
+    @media print {
+      @page { size: ${state.pageFormat === "A5" ? "A5" : "A4"} portrait; margin: 0; }
+      body { padding: 0; background: #fff; }
+      .sheet { zoom: ${pageScale()}; box-shadow: none; width: 210mm; min-height: 296.8mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    ${state.showHeader === false ? "" : `<header>
+      <span class="ornament">${ornamentText()}</span>
+      ${state.logo ? `<div><img class="logo" src="${state.logo}" alt="${escapeHtml("Logo")}"></div>` : ""}
+      <h1>${escapeHtml(state.restaurantName || "Menu")}</h1>
+      ${state.subtitle.trim() ? `<p class="subtitle">${escapeHtml(state.subtitle.trim())}</p>` : ""}
+    </header>`}
+    <main>${categoriesHtml}</main>
+    ${footerHtml}
+  </div>
+</body>
+</html>`;
+      }
+
+      function triggerDownload(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+
+      function slugify(text) {
+        return (text || "restaurant-menu")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "") || "restaurant-menu";
+      }
+
+      /* ========================================================================
+         9. EVENT LISTENERS & DELEGATION
+         ======================================================================== */
+      function switchEditorTab(targetTab) {
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.setAttribute("aria-selected", String(b.dataset.tab === targetTab));
+        });
+        document.querySelectorAll(".tab-panel").forEach(panel => {
+          panel.classList.toggle("active", panel.id === `panel-${targetTab}`);
+        });
+      }
+
+      function focusEditorField(el) {
+        if (!el) return;
+        el.focus({ preventScroll: true });
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      function bindEvents() {
+        // Undo / Redo
+        const undo = () => stepHistory(history.undo, history.redo);
+        const redo = () => stepHistory(history.redo, history.undo);
+        document.getElementById("btnUndo").addEventListener("click", undo);
+        document.getElementById("btnRedo").addEventListener("click", redo);
+        document.addEventListener("keydown", e => {
+          if (!(e.ctrlKey || e.metaKey) || e.target.matches('input[type="text"], input[type="number"], input:not([type]), textarea')) return;
+          const key = e.key.toLowerCase();
+          if (key === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
+          else if (key === "y" || (key === "z" && e.shiftKey)) { e.preventDefault(); redo(); }
+        });
+
+        // Custom colors and fonts
+        buildStyleControls();
+        syncStyleControls();
+        document.querySelectorAll("[data-custom]").forEach(control => {
+          control.addEventListener("change", () => setCustom(control.dataset.custom, control.value));
+        });
+        document.getElementById("btnResetCustom").addEventListener("click", () => {
+          state.custom = {};
+          commitState();
+        });
+
+        // Interface theme selector (System / Light / Dark)
+        document.getElementById("uiThemeSwitcher").addEventListener("click", e => {
+          const btn = e.target.closest(".ui-theme-btn");
+          if (!btn) return;
+          setUiThemePreference(btn.dataset.uiTheme);
+        });
+
+        // Tab navigation
+        document.querySelector(".editor-tabs").addEventListener("click", e => {
+          const btn = e.target.closest(".tab-btn");
+          if (!btn) return;
+          switchEditorTab(btn.dataset.tab);
+        });
+
+        // Selecting elements directly from the preview
+        document.getElementById("menuSheet").addEventListener("click", e => {
+          if (window.getSelection && window.getSelection().toString()) return;
+
+          const dishEl = e.target.closest(".menu-item[data-cat-id][data-dish-id]");
+          if (dishEl) {
+            const { catId, dishId } = dishEl.dataset;
+            switchEditorTab("menu");
+            editorUI.editingDish = { catId, dishId };
+            editorUI.editingCategory = null;
+            renderCategoriesEditor();
+            const formBox = document.querySelector(`.dish-form-box[data-cat-id="${catId}"][data-dish-id="${dishId}"]`);
+            if (formBox) {
+              const nameInput = formBox.querySelector('input[name="dishName"]');
+              focusEditorField(nameInput || formBox);
+            }
+            return;
+          }
+
+          const catTitleEl = e.target.closest(".menu-category-title[data-cat-id]");
+          if (catTitleEl) {
+            const { catId } = catTitleEl.dataset;
+            switchEditorTab("menu");
+            if (editorUI.editingDish) {
+              editorUI.editingDish = null;
+              renderCategoriesEditor();
+            }
+            const catInput = document.querySelector(`.category-title-input[data-cat-id="${catId}"]`);
+            focusEditorField(catInput);
+            return;
+          }
+
+          if (e.target.closest("#previewName")) {
+            switchEditorTab("info");
+            focusEditorField(document.getElementById("inputRestaurantName"));
+            return;
+          }
+
+          if (e.target.closest("#previewSubtitle")) {
+            switchEditorTab("info");
+            focusEditorField(document.getElementById("inputSubtitle"));
+            return;
+          }
+
+          if (e.target.closest("#previewFooter")) {
+            switchEditorTab("info");
+            focusEditorField(document.getElementById("inputFooterNote"));
+          }
+        });
+
+        // Tab 1: Venue info
+        document.getElementById("inputRestaurantName").addEventListener("input", e => {
+          state.restaurantName = e.target.value;
+          commitState();
+        });
+
+        document.getElementById("inputSubtitle").addEventListener("input", e => {
+          state.subtitle = e.target.value;
+          commitState();
+        });
+
+        document.getElementById("selectCurrency").addEventListener("change", e => {
+          state.currency = e.target.value;
+          commitState({ renderEditor: true });
+        });
+
+        document.getElementById("selectShowHeader").addEventListener("change", e => {
+          state.showHeader = e.target.value === "show";
+          commitState();
+        });
+
+        const setLogo = async (dataUrl, fileName = "") => {
+          if (dataUrl) {
+            const preview = document.getElementById("previewLogo");
+            preview.src = dataUrl;
+            await preview.decode().catch(() => {});
+          }
+          state.logo = dataUrl;
+          state.logoName = fileName;
+          updateLogoControls();
+          commitState();
+        };
+        document.getElementById("btnRemoveLogo").addEventListener("click", () => setLogo(""));
+        document.getElementById("btnChooseLogo").addEventListener("click", () => {
+          document.getElementById("inputLogo").click();
+        });
+        document.getElementById("inputLogo").addEventListener("change", e => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = "";
+          if (!file) return;
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            // Resized so as not to exhaust the browser's storage space
+            const width = img.naturalWidth || 600;
+            const height = img.naturalHeight || 600;
+            const ratio = Math.min(1, 600 / Math.max(width, height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(width * ratio));
+            canvas.height = Math.max(1, Math.round(height * ratio));
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            URL.revokeObjectURL(url);
+            setLogo(canvas.toDataURL("image/png"), file.name);
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            showToast("Error: image could not be read");
+          };
+          img.src = url;
+        });
+
+        document.getElementById("selectPageFormat").addEventListener("change", e => {
+          state.pageFormat = e.target.value;
+          commitState();
+        });
+
+        document.getElementById("selectShowTags").addEventListener("change", e => {
+          state.showTags = e.target.value === "show";
+          commitState();
+        });
+
+        document.getElementById("inputFooterNote").addEventListener("input", e => {
+          state.footerNote = e.target.value.replace(/ *\| */g, "\n");
+          commitState();
+        });
+
+        // Tab 2: Themes & Frame
+        ["themeSelector", "themeSelectorSpecial"].forEach(id => document.getElementById(id).addEventListener("click", e => {
+          const card = e.target.closest(".theme-card");
+          if (!card) return;
+          state.theme = card.dataset.theme;
+          state.custom = {};
+          document.querySelectorAll(".theme-card").forEach(c => {
+            c.setAttribute("aria-pressed", String(c === card));
+          });
+          commitState();
+        }));
+
+        document.querySelectorAll("[data-spacing]").forEach(group => {
+          group.addEventListener("click", e => {
+            const seg = e.target.closest(".segment-btn");
+            if (!seg) return;
+            state[group.dataset.spacing] = seg.dataset.value;
+            commitState();
+          });
+        });
+
+        document.getElementById("leaderSelector").addEventListener("change", e => {
+          state.leaderStyle = e.target.value;
+          commitState();
+        });
+
+        document.getElementById("frameSelector").addEventListener("change", e => {
+          state.frameStyle = e.target.value;
+          commitState();
+        });
+
+        // Tab 3: Allergen legend (it updates itself while active)
+        document.getElementById("btnAllergenLegend").addEventListener("click", () => {
+          if (!state.showAllergenLegend && usedAllergens().length === 0) {
+            showToast("No allergens selected in any dish");
+            return;
+          }
+          state.showAllergenLegend = !state.showAllergenLegend;
+          commitState();
+        });
+
+        // Tab 3: Add category
+        document.getElementById("btnAddCategory").addEventListener("click", () => {
+          const newCat = {
+            id: generateId("cat"),
+            name: `New Category ${state.categories.length + 1}`,
+            columns: 1,
+            items: []
+          };
+          const previousUI = { editingDish: editorUI.editingDish, editingCategory: editorUI.editingCategory };
+          state.categories.push(newCat);
+          editorUI.editingDish = { catId: newCat.id, dishId: null };
+          editorUI.editingCategory = null;
+          if (!commitState()) {
+            Object.assign(editorUI, previousUI);
+            return;
+          }
+          renderCategoriesEditor();
+          showToast("New category created");
+        });
+
+        // Event delegation on categories and dishes
+        const catContainer = document.getElementById("categoriesEditorContainer");
+
+        catContainer.addEventListener("input", e => {
+          const target = e.target;
+          if (target.dataset.action === "rename-category") {
+            const cat = state.categories.find(c => c.id === target.dataset.catId);
+            if (cat) {
+              cat.name = target.value;
+              commitState();
+            }
+          }
+        });
+
+        catContainer.addEventListener("click", e => {
+          const colBtn = e.target.closest("[data-cat-col-value]");
+          if (colBtn) {
+            const form = colBtn.closest("form");
+            if (form) {
+              const val = colBtn.dataset.catColValue;
+              const hidden = form.querySelector('input[name="catColumns"]');
+              if (hidden) hidden.value = val;
+              form.querySelectorAll("[data-cat-col-value]").forEach(b => {
+                b.setAttribute("aria-pressed", String(b === colBtn));
+              });
+            }
+            return;
+          }
+
+          const btn = e.target.closest("[data-action]");
+          if (!btn) return;
+          const { action, catId, dishId } = btn.dataset;
+
+          if (action === "cancel-dish-form") {
+            editorUI.editingDish = null;
+            renderCategoriesEditor();
+            return;
+          }
+
+          if (action === "cancel-category-form") {
+            editorUI.editingCategory = null;
+            renderCategoriesEditor();
+            return;
+          }
+
+          const catIdx = state.categories.findIndex(c => c.id === catId);
+          if (catIdx === -1) return;
+          const cat = state.categories[catIdx];
+
+          if (action === "edit-category") {
+            editorUI.editingCategory = editorUI.editingCategory === catId ? null : catId;
+            editorUI.editingDish = null;
+            renderCategoriesEditor();
+          } else if (action === "move-cat-up" && catIdx > 0) {
+            [state.categories[catIdx - 1], state.categories[catIdx]] = [state.categories[catIdx], state.categories[catIdx - 1]];
+            commitState({ renderEditor: true });
+          } else if (action === "move-cat-down" && catIdx < state.categories.length - 1) {
+            [state.categories[catIdx + 1], state.categories[catIdx]] = [state.categories[catIdx], state.categories[catIdx + 1]];
+            commitState({ renderEditor: true });
+          } else if (action === "delete-category") {
+            state.categories.splice(catIdx, 1);
+            if (editorUI.editingDish && editorUI.editingDish.catId === catId) {
+              editorUI.editingDish = null;
+            }
+            if (editorUI.editingCategory === catId) {
+              editorUI.editingCategory = null;
+            }
+            commitState({ renderEditor: true });
+            showToast("Category deleted");
+          } else if (action === "open-add-dish") {
+            editorUI.editingDish = { catId, dishId: null };
+            editorUI.editingCategory = null;
+            renderCategoriesEditor();
+          } else if (action === "edit-dish") {
+            editorUI.editingDish = { catId, dishId };
+            editorUI.editingCategory = null;
+            renderCategoriesEditor();
+          } else if (action === "delete-dish") {
+            const dIdx = cat.items.findIndex(d => d.id === dishId);
+            if (dIdx !== -1) {
+              cat.items.splice(dIdx, 1);
+              commitState({ renderEditor: true });
+              showToast("Dish removed");
+            }
+          } else if (action === "move-dish-up") {
+            const dIdx = cat.items.findIndex(d => d.id === dishId);
+            if (dIdx > 0) {
+              [cat.items[dIdx - 1], cat.items[dIdx]] = [cat.items[dIdx], cat.items[dIdx - 1]];
+              commitState({ renderEditor: true });
+            }
+          } else if (action === "move-dish-down") {
+            const dIdx = cat.items.findIndex(d => d.id === dishId);
+            if (dIdx !== -1 && dIdx < cat.items.length - 1) {
+              [cat.items[dIdx + 1], cat.items[dIdx]] = [cat.items[dIdx], cat.items[dIdx + 1]];
+              commitState({ renderEditor: true });
+            }
+          }
+        });
+
+        catContainer.addEventListener("submit", e => {
+          const catForm = e.target.closest('form[data-action="save-category-form"]');
+          if (catForm) {
+            e.preventDefault();
+
+            const { catId } = catForm.dataset;
+            const cat = state.categories.find(c => c.id === catId);
+            if (!cat) return;
+
+            const formData = new FormData(catForm);
+            const name = String(formData.get("catName") || "").trim();
+            const cols = Number(formData.get("catColumns")) === 2 ? 2 : 1;
+
+            if (!name) return;
+
+            cat.name = name;
+            cat.columns = cols;
+            cat.align = String(formData.get("catAlign") || "") || undefined;
+            editorUI.editingCategory = null;
+            commitState({ renderEditor: true });
+            showToast("Category updated");
+            return;
+          }
+
+          const form = e.target.closest('form[data-action="save-dish-form"]');
+          if (!form) return;
+          e.preventDefault();
+
+          const { catId, dishId } = form.dataset;
+          const cat = state.categories.find(c => c.id === catId);
+          if (!cat) return;
+
+          const formData = new FormData(form);
+          const name = String(formData.get("dishName") || "").trim();
+          const priceParts = String(formData.get("dishPrice") || "")
+            .split(",")
+            .map(p => p.trim())
+            .filter(Boolean);
+          if (priceParts.length < 1 || priceParts.length > 2 || !priceParts.every(p => /^\d+(\.\d+)?$/.test(p))) {
+            const priceInput = form.elements.dishPrice;
+            priceInput.setCustomValidity("Enter one or two prices separated by a comma, using a dot for decimals (e.g. 14.50, 18.00)");
+            priceInput.reportValidity();
+            return;
+          }
+          const [price, price2] = priceParts.map(Number);
+          const description = String(formData.get("dishDescription") || "").trim();
+          const allergens = sanitizeAllergens(formData.getAll("dishAllergens").map(Number));
+          const tags = String(formData.get("dishTags") || "")
+            .split(",")
+            .map(t => t.trim())
+            .filter(Boolean);
+
+          if (!name) return;
+
+          if (dishId) {
+            const existing = cat.items.find(d => d.id === dishId);
+            if (existing) {
+              existing.name = name;
+              existing.price = price;
+              existing.price2 = price2;
+              existing.description = description;
+              existing.tags = tags;
+              existing.allergens = allergens;
+            }
+          } else {
+            cat.items.push({
+              id: generateId("dish"),
+              name,
+              price,
+              price2,
+              description,
+              tags,
+              allergens
+            });
+          }
+
+          const openForm = editorUI.editingDish;
+          editorUI.editingDish = null;
+          if (!commitState()) {
+            editorUI.editingDish = openForm;
+            return;
+          }
+          renderCategoriesEditor();
+          showToast(dishId ? "Dish updated" : "Dish added to the menu");
+        });
+
+        // Tab 4: Export, Import, Print & Restore
+        const handlePrint = () => window.print();
+        document.getElementById("btnPrintMain").addEventListener("click", handlePrint);
+        document.getElementById("btnPrintSecondary").addEventListener("click", handlePrint);
+
+        document.getElementById("btnExportHtml").addEventListener("click", () => {
+          const html = generateStandaloneHtml();
+          const filename = `${slugify(state.restaurantName)}-menu.html`;
+          triggerDownload(html, filename, "text/html;charset=utf-8");
+          showToast("Standalone HTML file downloaded");
+        });
+
+        document.getElementById("btnExportJson").addEventListener("click", () => {
+          const json = JSON.stringify(state, null, 2);
+          const filename = `${slugify(state.restaurantName)}-data.json`;
+          triggerDownload(json, filename, "application/json;charset=utf-8");
+          showToast("JSON backup exported");
+        });
+
+        const fileInput = document.getElementById("inputImportJson");
+        document.getElementById("btnImportJsonTrigger").addEventListener("click", () => {
+          fileInput.value = "";
+          fileInput.click();
+        });
+
+        fileInput.addEventListener("change", e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              const parsed = JSON.parse(String(ev.target.result));
+              state = sanitizeState(parsed);
+              editorUI.editingDish = null;
+              editorUI.editingCategory = null;
+              syncEditorControls();
+              if (commitState({ renderEditor: true })) showToast("Menu successfully imported from JSON file");
+            } catch (err) {
+              showToast("Error: the selected JSON file is not valid");
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // In-app confirmation for Restore Example / Clear All
+        const confirmContainer = document.getElementById("resetConfirmContainer");
+
+        function renderConfirmDialog(type) {
+          confirmContainer.replaceChildren();
+          if (!type) return;
+
+          const bar = document.createElement("div");
+          bar.className = "confirm-bar";
+
+          const msg = document.createElement("span");
+          msg.textContent = type === "demo" ? "Overwrite the current menu with the example?" : "Delete all data and start from a blank sheet?";
+
+          const btns = document.createElement("div");
+          btns.style.display = "flex";
+          btns.style.gap = "6px";
+
+          const yesBtn = document.createElement("button");
+          yesBtn.type = "button";
+          yesBtn.className = "btn btn-danger btn-sm";
+          yesBtn.textContent = "Confirm";
+          yesBtn.addEventListener("click", () => {
+            if (type === "demo") {
+              state = createDefaultState();
+              showToast("Example menu restored");
+            } else {
+              state = {
+                restaurantName: "My Restaurant",
+                subtitle: "Our gastronomic offering",
+                currency: "€",
+                footerNote: "",
+                theme: state.theme,
+                frameStyle: state.frameStyle,
+                leaderStyle: state.leaderStyle,
+                gapItems: state.gapItems,
+                gapCategories: state.gapCategories,
+                gapHeader: state.gapHeader,
+                categories: []
+              };
+              showToast("All data has been cleared");
+            }
+            editorUI.editingDish = null;
+            editorUI.editingCategory = null;
+            renderConfirmDialog(null);
+            syncEditorControls();
+            commitState({ renderEditor: true });
+          });
+
+          const noBtn = document.createElement("button");
+          noBtn.type = "button";
+          noBtn.className = "btn btn-sm";
+          noBtn.textContent = "Cancel";
+          noBtn.addEventListener("click", () => renderConfirmDialog(null));
+
+          btns.append(yesBtn, noBtn);
+          bar.append(msg, btns);
+          confirmContainer.appendChild(bar);
+        }
+
+        document.getElementById("btnResetDemo").addEventListener("click", () => {
+          renderConfirmDialog("demo");
+        });
+
+        document.getElementById("btnClearAll").addEventListener("click", () => {
+          renderConfirmDialog("clear");
+        });
+      }
+
+      /* ========================================================================
+         10. APPLICATION INITIALIZATION
+         ======================================================================== */
+      applyUiTheme(uiThemePreference);
+            syncEditorControls();
+      renderPreview();
+      bindEvents();
+      window.addEventListener("resize", scalePreview);
+      // Hand tool: holding the mouse down on the zoomed sheet pans it by dragging
+      (() => {
+        const stage = document.querySelector(".preview-stage");
+        let drag = null;
+        stage.addEventListener("pointerdown", e => {
+          if (e.button !== 0 || viewZoom <= 1 || e.target.closest("button, input, select, textarea, a")) return;
+          drag = { x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop };
+          stage.classList.add("is-dragging");
+          stage.setPointerCapture(e.pointerId);
+        });
+        stage.addEventListener("pointermove", e => {
+          if (!drag) return;
+          stage.scrollLeft = drag.left - (e.clientX - drag.x);
+          stage.scrollTop = drag.top - (e.clientY - drag.y);
+        });
+        const end = () => {
+          drag = null;
+          stage.classList.remove("is-dragging");
+        };
+        stage.addEventListener("pointerup", end);
+        stage.addEventListener("pointercancel", end);
+      })();
+
+      document.getElementById("btnZoomIn").addEventListener("click", () => setViewZoom(viewZoom + 0.25));
+      document.getElementById("btnZoomOut").addEventListener("click", () => setViewZoom(viewZoom - 0.25));
+      document.getElementById("btnZoomReset").addEventListener("click", () => setViewZoom(1));
+      setViewZoom(1);
+    })();
+  </script>
+</body>
+</html>
